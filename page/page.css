@@ -39,8 +39,15 @@ input { background: var(--panel); border: 1px solid var(--field); width: 100%; }
 #stamps i { height: 30px; border: 1.5px solid #8a8a94; border-radius: 5px; }
 #stamps .used { background: var(--page); border-color: var(--page); transform: rotate(-4deg); }
 
-#search label { display: block; font-size: 20px; font-weight: 700; margin-bottom: 12px; }
+#ask { display: block; font-size: 20px; font-weight: 700; margin-bottom: 12px; }
 #search div { display: flex; gap: 8px; }
+/* The choice of kind, like the one in Silo's search. */
+#show { display: inline-flex; margin: 12px 0 0; padding: 4px; border: 1px solid var(--raised); border-radius: 999px; }
+#show legend, #show input { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+#show label { padding: 7px 16px; border-radius: 999px; color: var(--soft); font-size: 14px; font-weight: 600; cursor: pointer; }
+#show label:hover { color: var(--text); }
+#show label:has(:checked) { background: var(--text); color: var(--page); }
+#show label:has(:focus-visible) { outline: 2px solid var(--text); outline-offset: 2px; }
 /* Stays in view, so an answer is seen however far down the page you are. */
 #message { position: sticky; top: 8px; z-index: 1; min-height: 44px; margin: 12px 0; padding: 10px 16px; border-radius: 12px; }
 #message:not(:empty) { background: var(--raised); }
@@ -48,7 +55,7 @@ input { background: var(--panel); border: 1px solid var(--field); width: 100%; }
 header { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-bottom: 8px; }
 h2 { font-size: 20px; }
 #results { margin-bottom: 40px; }
-#none { color: var(--soft); }
+#none, #no-match { color: var(--soft); }
 
 li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 14px 0; border-top: 1px solid var(--raised); }
 .cover { width: 64px; height: 92px; border-radius: 6px; background: var(--raised); overflow: hidden; display: grid; place-items: center; font-size: 26px; font-weight: 700; color: var(--soft); }

@@ -26,11 +26,17 @@
   </section>
 
   <form id="search" role="search">
-    <label for="q">Find a book to ask for</label>
+    <label id="ask" for="q">Find a book to ask for</label>
     <div>
       <input id="q" type="search" placeholder="Title, author or series" maxlength="200" autocomplete="off" required>
       <button class="main">Search</button>
     </div>
+    <fieldset id="show">
+      <legend>Show</legend>
+      <label><input type="radio" name="show" value="" checked>All Results</label>
+      <label><input type="radio" name="show" value="audiobook">Audiobooks</label>
+      <label><input type="radio" name="show" value="ebook">Books</label>
+    </fieldset>
   </form>
 
   <p id="message" role="status"></p>
@@ -40,6 +46,7 @@
       <h2 id="results-heading">Results</h2>
       <button id="clear" type="button">Clear search</button>
     </header>
+    <p id="no-match" hidden></p>
     <ul id="books"></ul>
   </section>
 

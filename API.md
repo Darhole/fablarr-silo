@@ -60,12 +60,14 @@ Withdraws the person's own request, while `canWithdraw` is true. That frees its 
   "authors": ["Idris Vane"], "narrators": ["Mara Holt"],
   "series": "Lantern Office", "seriesNo": "1",
   "year": 2021, "cover": "https://...",
+  "kinds": ["audiobook", "ebook"],
   "audiobook": { "status": "available", "mine": false }, "ebook": null
 }
 ```
 
 - `id` names a search result. Fablarr remembers the latest few thousand until it restarts. After that, asking answers 404 and the person searches again. The app sends back only this ID, so it can't put made-up book details into Fablarr.
 - `cover` is an `https://` address or null.
+- `kinds` says which kinds the result suits, for filtering. `audiobook` is there if a catalogue lists a recording, and `ebook` unless the title is a full-cast or dramatized edition. It's only a guide: either kind can be asked for.
 - `audiobook` and `ebook` say where each one is, with a status from the table below. `mine` is true if this person asked for it or follows it. Null means they can ask for it. Another person's request that is waiting or declined also shows as null.
 
 **Request**

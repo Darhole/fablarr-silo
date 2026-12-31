@@ -96,8 +96,13 @@ function choice(book, kind) {
   return el("div", {}, state, button);
 }
 
+/** All results, or only those that suit the kind chosen under the search box. */
 function showBooks() {
-  $("books").replaceChildren(...books.map((b) => {
+  const only = document.querySelector("#show :checked").value;
+  const shown = books.filter((b) => !only || b.kinds.includes(only));
+  $("no-match").hidden = shown.length > 0 || !books.length;
+  $("no-match").textContent = `No ${only === "ebook" ? "books" : "audiobooks"} in these results. All Results has ${books.length}.`;
+  $("books").replaceChildren(...shown.map((b) => {
     const about = [b.series && `${b.series}${b.seriesNo ? ` ${b.seriesNo}` : ""}`, b.year].filter(Boolean).join(", ");
     return el("li", {},
       cover(b),
@@ -105,8 +110,8 @@ function showBooks() {
         el("h3", {}, b.title),
         el("p", { className: "soft" }, b.authors.join(", ")),
         about && el("p", { className: "soft" }, about),
-        b.narrators.length > 0 && el("p", { className: "soft" }, `Read by ${b.narrators.slice(0, 3).join(", ")}`)),
-      el("div", { className: "actions" }, choice(b, "audiobook"), choice(b, "ebook")));
+        only !== "ebook" && b.narrators.length > 0 && el("p", { className: "soft" }, `Read by ${b.narrators.slice(0, 3).join(", ")}`)),
+      el("div", { className: "actions" }, ...Object.keys(KINDS).filter((kind) => !only || kind === only).map((kind) => choice(b, kind))));
   }));
 }
 
@@ -168,6 +173,7 @@ $("search").onsubmit = (event) => {
     say(books.length ? "" : "No books found. Try fewer words, or just the author.");
   });
 };
+$("show").onchange = showBooks;
 $("clear").onclick = () => {
   $("results").hidden = true;
   $("q").value = "";
