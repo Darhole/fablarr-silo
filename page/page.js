@@ -105,7 +105,7 @@ function showBooks() {
   const only = document.querySelector("#show :checked").value;
   const shown = books.filter((b) => !only || b.kinds.includes(only));
   $("no-match").hidden = shown.length > 0 || !books.length;
-  $("no-match").textContent = `No ${only === "ebook" ? "books" : "audiobooks"} in these results. All Results has ${books.length}.`;
+  $("no-match").textContent = `No ${only === "ebook" ? "ebooks" : "audiobooks"} in these results. All Results has ${books.length}.`;
   $("books").replaceChildren(...shown.map((b) => {
     const about = [b.series && `${b.series}${b.seriesNo ? ` ${b.seriesNo}` : ""}`, b.year].filter(Boolean).join(", ");
     return el("li", {},
