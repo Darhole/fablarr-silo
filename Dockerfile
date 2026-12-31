@@ -1,5 +1,5 @@
 # Tests and builds the plugin. `./build.sh` runs it and leaves one file for each kind of processor in dist/.
-FROM --platform=$BUILDPLATFORM golang:1.26.12 AS build
+FROM --platform=$BUILDPLATFORM golang:1.27.5 AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
