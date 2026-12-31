@@ -163,7 +163,17 @@ $("clear").onclick = () => {
   say("");
 };
 
-const refresh = () => load().catch((e) => say(e.message, true));
+let lost = false;
+async function refresh() {
+  try {
+    await load();
+    if (lost) say("");
+    lost = false;
+  } catch (e) {
+    lost = true;
+    say(e.message, true);
+  }
+}
 refresh();
 // Silo signs a plugin page out after five quiet minutes, so this also keeps it signed in.
 setInterval(refresh, 60_000);

@@ -2,7 +2,7 @@
 
 How other apps ask Fablarr for books. Fablarr serves it; Fablarr for Silo is the first app to use it, and the Discord bot can use it later. Version 1.
 
-Status: the plugin follows this. Fablarr doesn't serve it yet.
+Status: the plugin follows this. Fablarr serves it on its `requests` branch, which isn't live yet.
 
 ## Rules
 
@@ -64,7 +64,7 @@ Withdraws the person's own request, while `canWithdraw` is true. That frees its 
 }
 ```
 
-- `id` names a search result. Fablarr keeps results for at least an hour. After that, asking answers 404 and the person searches again. The app sends back only this ID, so it can't put made-up book details into Fablarr.
+- `id` names a search result. Fablarr remembers the latest few thousand until it restarts. After that, asking answers 404 and the person searches again. The app sends back only this ID, so it can't put made-up book details into Fablarr.
 - `cover` is an `https://` address or null.
 - `audiobook` and `ebook` say where each one is, with a status from the table below. `mine` is true if this person asked for it or follows it. Null means they can ask for it. Another person's request that is waiting or declined also shows as null.
 
