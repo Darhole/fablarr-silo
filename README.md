@@ -6,6 +6,8 @@ It doesn't change Silo. The page works in Silo's web app only, and its link sits
 
 Tested with Silo 0.24.0. It needs a Fablarr that serves the [request API](API.md).
 
+Each Silo profile counts as a person, with its own limit. Fablarr shows the profile name and the Silo username.
+
 ## Safety
 
 - Silo says who is signed in. The page can't claim to be someone else.

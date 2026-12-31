@@ -16,7 +16,7 @@ Every call except `check` carries these headers. The app must get them from its 
 | Header | Example | Meaning |
 |---|---|---|
 | `X-Person-Id` | `silo:12:9f3a` | App, account and profile. Fablarr treats it as one opaque name |
-| `X-Person-Name` | `Zo%C3%AB` | Name to show, percent-encoded |
+| `X-Person-Name` | `Zo%C3%AB%20%28sam%29` | Name to show, percent-encoded. The plugin adds the Silo username to the profile name |
 | `X-Person-Admin` | `true` | Admins have no limit and don't need approval. Anything else means no |
 
 Fablarr remembers each person it sees, so the admin can pick who may ask.
@@ -92,7 +92,7 @@ Withdraws the person's own request, while `canWithdraw` is true. That frees its 
 **Me**
 
 ```json
-{ "name": "Zoë", "canAsk": true, "limit": { "max": 10, "days": 7, "left": 6, "nextAt": 1767657600000 } }
+{ "name": "Zoë (sam)", "canAsk": true, "limit": { "max": 10, "days": 7, "left": 6, "nextAt": 1767657600000 } }
 ```
 
 - `canAsk` is false for someone the admin hasn't allowed. They can still see their requests.

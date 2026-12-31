@@ -47,7 +47,7 @@ func settings(url, key string) []*pluginv1.ConfigEntry {
 
 // zoe is what Silo says about a signed-in person.
 func zoe() map[string]string {
-	return map[string]string{"X-Silo-User-Id": "7", "X-Silo-Profile-Id": "p1", "X-Silo-User-Role": "user", "X-Silo-Profile-Name": "Zoë"}
+	return map[string]string{"X-Silo-User-Id": "7", "X-Silo-Profile-Id": "p1", "X-Silo-User-Role": "user", "X-Silo-Profile-Name": "Zoë", "X-Silo-User-Name": "sam"}
 }
 
 // send calls the plugin as Zoë's page does.
@@ -73,7 +73,7 @@ func TestCallsReachFablarr(t *testing.T) {
 			t.Errorf("%s %s: %d %s, called %s", c.method, c.path, code, body, f.call)
 		}
 	}
-	for name, want := range map[string]string{"X-Api-Key": key, "X-Person-Id": "silo:7:p1", "X-Person-Name": "Zo%C3%AB", "X-Person-Admin": "false"} {
+	for name, want := range map[string]string{"X-Api-Key": key, "X-Person-Id": "silo:7:p1", "X-Person-Name": "Zo%C3%AB%20%28sam%29", "X-Person-Admin": "false"} {
 		if got := f.from.Get(name); got != want {
 			t.Errorf("%s was %q", name, got)
 		}

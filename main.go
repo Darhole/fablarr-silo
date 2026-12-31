@@ -119,7 +119,12 @@ func (p *plugin) api(ctx context.Context, req *pluginv1.HandleHTTPRequest, viewe
 	if p.fablarr == nil {
 		return nil, &fablarr.Refusal{Status: 502, Message: "Library Card isn't set up yet."}
 	}
-	person := fablarr.Person{ID: id, Name: cmp.Or(viewer.ProfileName, viewer.UserName), Admin: viewer.Admin}
+	// People pick their own profile names, so the username shows whose account it is.
+	name := cmp.Or(viewer.ProfileName, viewer.UserName)
+	if viewer.UserName != "" && !strings.EqualFold(name, viewer.UserName) {
+		name += " (" + viewer.UserName + ")"
+	}
+	person := fablarr.Person{ID: id, Name: name, Admin: viewer.Admin}
 
 	switch number, one := strings.CutPrefix(req.GetPath(), "/api/requests/"); {
 	case req.GetMethod() == "GET" && req.GetPath() == "/api/find":
