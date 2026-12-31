@@ -17,15 +17,18 @@ function el(tag, props = {}, ...children) {
   return node;
 }
 
+const date = (ms) => new Date(ms).toLocaleDateString([], { month: "long", day: "numeric" });
+
 function say(text, problem = false) {
   $("message").textContent = text;
   $("message").className = problem ? "problem" : "";
 }
 
-async function call(path, options) {
+/** Says whose page this is, so the plugin can tell if someone else has signed in since. */
+async function call(path, options, query = {}) {
   let res;
   try {
-    res = await fetch(path, options);
+    res = await fetch(`${path}?${new URLSearchParams({ ...query, person: document.body.dataset.person })}`, options);
   } catch {
     throw new Error("Can't reach Silo. Check your connection.");
   }
@@ -66,7 +69,8 @@ function showMe() {
   let text = "Ask for as many books as you like.";
   if (!canAsk) text = "You can't ask for books yet. Ask the server's admin.";
   else if (limit?.left) text = `${limit.left} of ${limit.max} requests left`;
-  else if (limit) text = `No requests left. The next one frees up ${new Date(limit.nextAt).toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })}.`;
+  else if (limit?.nextAt) text = `No requests left. The next one frees up ${date(limit.nextAt)}.`;
+  else if (limit) text = "No requests left.";
   $("left").textContent = text;
 }
 
@@ -87,9 +91,7 @@ function choice(book, kind) {
       body: JSON.stringify({ bookId: book.id, kind }),
     });
     book[kind] = { status: answer.request.status, mine: true };
-    say(`${name} of ${book.title}: ${STATES[answer.request.status]}.`);
-    await load();
-    showBooks();
+    done(answer.me, `${name} of ${book.title}: ${STATES[answer.request.status]}.`);
   });
   return el("div", {}, state, button);
 }
@@ -113,18 +115,16 @@ function showRequests(requests) {
   $("requests").replaceChildren(...requests.map((r) => {
     const button = r.canWithdraw && el("button", { type: "button", ariaLabel: `Withdraw ${r.title}, ${r.kind}` }, "Withdraw");
     if (button) button.onclick = () => press(button, async () => {
-      await call(`api/requests/${r.id}`, { method: "DELETE" });
-      say(`${r.title} withdrawn.`);
-      await load();
-      if (!$("results").hidden) await search();
+      const answer = await call(`api/requests/${r.id}`, { method: "DELETE" });
+      done(answer.me, `${r.title} withdrawn.`);
+      if (!$("results").hidden) search(searched).catch(() => {}); // it can be asked for again
     });
-    const asked = new Date(r.askedAt).toLocaleDateString([], { month: "long", day: "numeric" });
     return el("li", {},
       cover(r),
       el("div", {},
         el("h3", {}, r.title),
         el("p", { className: "soft" }, r.authors.join(", ")),
-        el("p", { className: "soft" }, `${KINDS[r.kind]}, asked for on ${asked}`),
+        el("p", { className: "soft" }, `${KINDS[r.kind]}, asked for on ${date(r.askedAt)}`),
         r.reason && el("p", { className: "soft" }, r.reason)),
       el("div", { className: "actions" }, el("div", {},
         el("span", { className: `state ${r.status}` }, STATES[r.status].replace(/^./, (c) => c.toUpperCase())), button)));
@@ -139,11 +139,23 @@ async function load() {
   shown = JSON.stringify(answer);
   me = answer.me;
   showMe();
+  showBooks();
   showRequests(answer.requests);
 }
 
-async function search() {
-  ({ books } = await call(`api/find?${new URLSearchParams({ q: $("q").value })}`));
+/** After asking or withdrawing. That worked, whatever happens to the refresh. */
+function done(now, text) {
+  me = now;
+  showMe();
+  showBooks();
+  say(text);
+  load().catch(() => {});
+}
+
+let searched = "";
+async function search(q) {
+  ({ books } = await call("api/find", {}, { q }));
+  searched = q;
   showBooks();
   $("results").hidden = false;
 }
@@ -152,7 +164,7 @@ $("search").onsubmit = (event) => {
   event.preventDefault();
   say("Searching…");
   press(event.submitter, async () => {
-    await search();
+    await search($("q").value);
     say(books.length ? "" : "No books found. Try fewer words, or just the author.");
   });
 };

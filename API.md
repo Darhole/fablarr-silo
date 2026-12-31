@@ -2,8 +2,6 @@
 
 How other apps ask Fablarr for books. Fablarr serves it; Fablarr for Silo is the first app to use it, and the Discord bot can use it later. Version 1.
 
-Status: the plugin follows this. Fablarr serves it on its `requests` branch, which isn't live yet.
-
 ## Rules
 
 - It lives under `/api/requests/v1` and has its own key, sent as `X-Api-Key`. The key opens nothing else in Fablarr, and Fablarr's own password doesn't open this.
@@ -32,6 +30,8 @@ For the connection test. Answers `{"app": "Fablarr", "version": 1}`.
 ### `GET /find?q=the+lantern+office`
 
 `q` is 1 to 200 characters. Answers `{"books": [Book]}`, best match first.
+
+Answer within 7 seconds, with whatever has been found by then. Silo gives up after 10, and the plugin after 8.
 
 ### `GET /requests`
 
@@ -111,9 +111,3 @@ Withdraws the person's own request, while `canWithdraw` is true. That frees its 
 | 404 | No such request of theirs, or the search result has expired |
 | 409 | They've reached their limit, or it's too late to withdraw |
 | 502 | The book lookups can't be reached |
-
-## Notes for adding this to Fablarr
-
-- Check the request key before the page password, since these calls don't have the password.
-- Silo reaches it as `http://fablarr:8787`, so `fablarr` has to be in `ALLOWED_HOSTS` and both containers have to share a network.
-- Refuse every call while no request key is set.

@@ -4,9 +4,7 @@ A Silo plugin that adds Library Card, a page where people ask for audiobooks and
 
 It doesn't change Silo. The page works in Silo's web app only, and its link sits in the sidebar under Apps, where Silo puts every plugin.
 
-## Status
-
-It's been tried in a throwaway Silo 0.24.0 with a pretend Fablarr. Fablarr doesn't have its side of the [request API](API.md) yet.
+Tested with Silo 0.24.0. It needs a Fablarr that serves the [request API](API.md).
 
 ## Safety
 
@@ -17,13 +15,9 @@ It's been tried in a throwaway Silo 0.24.0 with a pretend Fablarr. Fablarr doesn
 
 ## Build
 
-`./build.sh` runs the tests in Docker and leaves the plugin at `dist/fablarr-for-silo`. Upload that file in Silo under Admin > Plugins, then enter Fablarr's address and request key.
+`./build.sh` runs the tests in Docker and leaves the plugin at `dist/fablarr-for-silo`. Upload that file in Silo under Admin > Plugins, then enter Fablarr's address and request key. Fablarr's setup guide says how to make the key and let Silo reach it.
 
 Private plugins don't update themselves. Raise `version` in `manifest.json` for each new build and upload it again.
-
-## Try it without Fablarr
-
-`docker build --target pretend -t pretend-fablarr .` makes a stand-in with made-up books that keeps everything in memory. It listens on port 8787. Set `PRETEND_KEY` to any request key, and `ASK_FIRST=1` to make requests wait for approval.
 
 ## The code
 
@@ -33,4 +27,4 @@ Private plugins don't update themselves. Raise `version` in `manifest.json` for 
 | `internal/fablarr/client.go` | Talks to Fablarr |
 | `page/` | Library Card itself |
 | `manifest.json` | Tells Silo the plugin's name, pages and settings |
-| `internal/pretend/`, `cmd/pretend-fablarr/` | The stand-in, also used by the tests |
+| `API.md` | What the plugin and Fablarr say to each other |

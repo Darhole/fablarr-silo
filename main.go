@@ -3,11 +3,14 @@
 package main
 
 import (
+	"bytes"
+	"cmp"
 	"context"
 	"embed"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"html"
 	"log"
 	"strconv"
 	"strings"
@@ -85,41 +88,40 @@ func (p *plugin) TestConfiguration(ctx context.Context, req *pluginv1.TestConfig
 
 // Handle answers the page's requests. Silo has already checked who is signed in.
 func (p *plugin) Handle(ctx context.Context, req *pluginv1.HandleHTTPRequest) (*pluginv1.HandleHTTPResponse, error) {
+	viewer, _ := httproute.ViewerOf(req)
+	id := fmt.Sprintf("silo:%d:%s", viewer.UserID, viewer.ProfileID)
 	if f, ok := files[req.GetPath()]; ok && req.GetMethod() == "GET" {
 		content, err := page.ReadFile(f.name)
+		content = bytes.Replace(content, []byte("{{person}}"), []byte(html.EscapeString(id)), 1)
 		return respond(200, f.contentType, content), err
 	}
-	answer, err := p.api(ctx, req)
+	answer, err := p.api(ctx, req, viewer, id)
 	if err == nil {
 		return respond(200, "application/json", answer), nil
 	}
 	no, ok := errors.AsType[*fablarr.Refusal](err)
 	if !ok || no.Message == "" || no.Status == 401 {
 		log.Printf("%s %s failed: %v", req.GetMethod(), req.GetPath(), err)
-		no = &fablarr.Refusal{Status: 502, Message: "Library Card can't reach Fablarr right now. Try again later."}
+		no = &fablarr.Refusal{Status: 502, Message: "Fablarr isn't answering right now. Try again in a moment."}
 	}
 	text, err := json.Marshal(map[string]string{"error": no.Message})
 	return respond(int32(no.Status), "application/json", text), err
 }
 
-func (p *plugin) api(ctx context.Context, req *pluginv1.HandleHTTPRequest) (json.RawMessage, error) {
-	viewer, ok := httproute.ViewerOf(req)
-	if !ok || viewer.ProfileID == "" {
+func (p *plugin) api(ctx context.Context, req *pluginv1.HandleHTTPRequest, viewer httproute.Viewer, id string) (json.RawMessage, error) {
+	if viewer.ProfileID == "" {
 		return nil, &fablarr.Refusal{Status: 403, Message: "Choose a profile in Silo first, then come back."}
+	}
+	// Silo's tabs share one sign-in, so a tab opened by one person could otherwise ask as the next.
+	if req.GetQuery().GetFields()["person"].GetStringValue() != id {
+		return nil, &fablarr.Refusal{Status: 409, Message: "Someone else is using Silo in this browser now. Reload this page."}
 	}
 	if p.fablarr == nil {
 		return nil, &fablarr.Refusal{Status: 502, Message: "Library Card isn't set up yet."}
 	}
-	person := fablarr.Person{
-		ID:    fmt.Sprintf("silo:%d:%s", viewer.UserID, viewer.ProfileID),
-		Name:  viewer.ProfileName,
-		Admin: viewer.Admin,
-	}
-	if person.Name == "" {
-		person.Name = viewer.UserName
-	}
+	person := fablarr.Person{ID: id, Name: cmp.Or(viewer.ProfileName, viewer.UserName), Admin: viewer.Admin}
 
-	switch id, one := strings.CutPrefix(req.GetPath(), "/api/requests/"); {
+	switch number, one := strings.CutPrefix(req.GetPath(), "/api/requests/"); {
 	case req.GetMethod() == "GET" && req.GetPath() == "/api/find":
 		return p.fablarr.Find(ctx, person, req.GetQuery().GetFields()["q"].GetStringValue())
 	case req.GetMethod() == "GET" && req.GetPath() == "/api/requests":
@@ -131,8 +133,8 @@ func (p *plugin) api(ctx context.Context, req *pluginv1.HandleHTTPRequest) (json
 		}
 		return p.fablarr.Ask(ctx, person, ask.BookID, ask.Kind)
 	case req.GetMethod() == "DELETE" && one:
-		if number, err := strconv.ParseUint(id, 10, 63); err == nil {
-			return p.fablarr.Withdraw(ctx, person, number)
+		if request, err := strconv.ParseUint(number, 10, 63); err == nil {
+			return p.fablarr.Withdraw(ctx, person, request)
 		}
 	}
 	return nil, &fablarr.Refusal{Status: 404, Message: "Not found"}

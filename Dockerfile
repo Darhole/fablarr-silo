@@ -6,11 +6,6 @@ RUN go mod download
 COPY . .
 RUN go vet ./... && go test ./...
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/fablarr-for-silo .
-RUN CGO_ENABLED=0 go build -trimpath -o /pretend-fablarr ./cmd/pretend-fablarr
 
-FROM scratch AS pretend
-COPY --from=build /pretend-fablarr /pretend-fablarr
-CMD ["/pretend-fablarr"]
-
-FROM scratch AS plugin
+FROM scratch
 COPY --from=build /out /

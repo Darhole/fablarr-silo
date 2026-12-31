@@ -51,7 +51,7 @@ func New(address, key string) (*Client, error) {
 		address: u.Scheme + "://" + u.Host + strings.TrimRight(u.Path, "/") + "/api/requests/v1",
 		key:     key,
 		http: &http.Client{
-			Timeout: 40 * time.Second,
+			Timeout: 8 * time.Second, // Silo gives up on the plugin after 10.
 			// Following a redirect could hand the key to another server.
 			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 		},

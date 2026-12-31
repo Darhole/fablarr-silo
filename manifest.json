@@ -8,7 +8,7 @@
     "display_name": "Fablarr for Silo",
     "summary": "Adds Library Card, a page where people ask for audiobooks and ebooks.",
     "description_markdown": "People search for a book and ask for the audiobook, the ebook or both. Fablarr keeps the requests, the limits and who may ask, and does the rest.",
-    "setup_markdown": "1. Set a request key in Fablarr.\n2. Enter Fablarr's address and that key below.\n3. Press Check Connection, then save.\n\nLibrary Card then shows up in the sidebar under Apps."
+    "setup_markdown": "1. Give Fablarr a request key, as its setup guide says under \"Let people ask for books in Silo\".\n2. Enter Fablarr's address and that key below.\n3. Press Check Connection, then save.\n\nLibrary Card then shows up in the sidebar under Apps."
   },
   "supported_platforms": [{ "os": "linux", "arch": "arm64" }],
   "metadata": { "configuration_check": true },

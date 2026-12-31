@@ -1,211 +1,169 @@
 package main
 
 import (
-	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
-	"time"
 
 	pluginv1 "github.com/Silo-Server/silo-plugin-sdk/pkg/pluginproto/silo/plugin/v1"
 	sdkmanifest "github.com/Silo-Server/silo-plugin-sdk/pkg/pluginsdk/manifest"
 	"google.golang.org/protobuf/types/known/structpb"
-
-	"github.com/Darhole/fablarr-silo/internal/pretend"
 )
 
 const key = "made-up-key"
 
-type answer struct {
-	Error   string
-	Me      struct{ Limit *struct{ Left int } }
-	Request struct {
-		ID     int
-		Status string
-	}
-	Requests []struct{ Title, Status string }
-	Books    []struct {
-		ID        string
-		Audiobook *struct {
-			Status string
-			Mine   bool
-		}
-	}
+// pretend stands in for Fablarr. It gives one answer and remembers the last call.
+type pretend struct {
+	status int
+	answer string
+	call   string // method, address and body
+	from   http.Header
 }
 
-func settings(t *testing.T, url, key string) []*pluginv1.ConfigEntry {
-	value, err := structpb.NewStruct(map[string]any{"url": url, "key": key})
-	if err != nil {
-		t.Fatal(err)
-	}
-	return []*pluginv1.ConfigEntry{{Key: "connection", Value: value}}
+func (f *pretend) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	body, _ := io.ReadAll(r.Body)
+	f.call, f.from = strings.TrimSpace(r.Method+" "+r.URL.String()+" "+string(body)), r.Header
+	w.WriteHeader(f.status)
+	_, _ = io.WriteString(w, f.answer)
 }
 
-func start(t *testing.T, f *pretend.Fablarr) *plugin {
-	f.Key = key
-	if f.Now == nil {
-		f.Now = time.Now
-	}
+func start(t *testing.T, status int, answer string) (*plugin, *pretend) {
+	f := &pretend{status: status, answer: answer}
 	server := httptest.NewServer(f)
 	t.Cleanup(server.Close)
 	p := &plugin{}
-	if err := p.configure(t.Context(), settings(t, server.URL, key)); err != nil {
+	if err := p.configure(t.Context(), settings(server.URL, key)); err != nil {
 		t.Fatal(err)
 	}
-	return p
+	return p, f
 }
 
-// as makes the headers Silo sends for a signed-in person.
-func as(account, profile, role string) map[string]string {
-	return map[string]string{"X-Silo-User-Id": account, "X-Silo-Profile-Id": profile, "X-Silo-User-Role": role, "X-Silo-Profile-Name": "Zoë Ł"}
+func settings(url, key string) []*pluginv1.ConfigEntry {
+	value, _ := structpb.NewStruct(map[string]any{"url": url, "key": key})
+	return []*pluginv1.ConfigEntry{{Key: "connection", Value: value}}
 }
 
-func send(t *testing.T, p *plugin, who map[string]string, method, path, query, body string) (int32, answer) {
+// zoe is what Silo says about a signed-in person.
+func zoe() map[string]string {
+	return map[string]string{"X-Silo-User-Id": "7", "X-Silo-Profile-Id": "p1", "X-Silo-User-Role": "user", "X-Silo-Profile-Name": "Zoë"}
+}
+
+// send calls the plugin as Zoë's page does.
+func send(t *testing.T, p *plugin, who map[string]string, method, path, body string) (int32, string) {
 	t.Helper()
-	q, _ := structpb.NewStruct(map[string]any{"q": query})
-	res, err := p.Handle(t.Context(), &pluginv1.HandleHTTPRequest{Method: method, Path: path, Headers: who, Query: q, Body: []byte(body)})
+	query, _ := structpb.NewStruct(map[string]any{"q": "salt & year", "person": "silo:7:p1"})
+	res, err := p.Handle(t.Context(), &pluginv1.HandleHTTPRequest{Method: method, Path: path, Headers: who, Query: query, Body: []byte(body)})
 	if err != nil {
 		t.Fatal(err)
 	}
-	var a answer
-	if err := json.Unmarshal(res.GetBody(), &a); err != nil {
-		t.Fatalf("%s: %v", res.GetBody(), err)
-	}
-	return res.GetStatusCode(), a
+	return res.GetStatusCode(), string(res.GetBody())
 }
 
-func TestAskFollowWithdraw(t *testing.T) {
-	p, zoe, sam := start(t, &pretend.Fablarr{}), as("7", "p1", "user"), as("8", "p1", "user")
-
-	_, found := send(t, p, zoe, "GET", "/api/find", "salt year", "")
-	if len(found.Books) != 1 || found.Books[0].Audiobook != nil {
-		t.Fatalf("found %+v", found)
-	}
-	code, asked := send(t, p, zoe, "POST", "/api/requests", "", `{"bookId":"b6","kind":"audiobook"}`)
-	if code != 200 || asked.Request.Status != "looking" || asked.Me.Limit.Left != 9 {
-		t.Fatalf("asked: %d %+v", code, asked)
-	}
-	// Sam has the same profile ID in another account, so must see it as someone else's, and may follow it for free.
-	_, found = send(t, p, sam, "GET", "/api/find", "salt year", "")
-	if b := found.Books[0].Audiobook; b == nil || b.Mine {
-		t.Fatalf("Sam found %+v", b)
-	}
-	if _, a := send(t, p, sam, "POST", "/api/requests", "", `{"bookId":"b6","kind":"audiobook"}`); a.Me.Limit.Left != 10 {
-		t.Fatalf("following cost Sam a place: %+v", a)
-	}
-	if code, a := send(t, p, sam, "DELETE", "/api/requests/1", "", ""); code != 404 || a.Error == "" {
-		t.Fatalf("Sam withdrew Zoë's request: %d", code)
-	}
-	if code, a := send(t, p, zoe, "DELETE", "/api/requests/1", "", ""); code != 200 || a.Me.Limit.Left != 10 {
-		t.Fatalf("withdrew: %d %+v", code, a)
-	}
-	if _, a := send(t, p, zoe, "GET", "/api/requests", "", ""); len(a.Requests) != 0 {
-		t.Fatalf("still there: %+v", a)
-	}
-}
-
-func TestLimit(t *testing.T) {
-	now := time.Now()
-	p, zoe := start(t, &pretend.Fablarr{Now: func() time.Time { return now }}), as("7", "p1", "user")
-	asks := []string{"b2 ebook", "b3 ebook", "b4 audiobook", "b4 ebook", "b5 audiobook", "b5 ebook", "b6 audiobook", "b6 ebook", "b7 audiobook", "b7 ebook", "b8 ebook"}
-	ask := func(who map[string]string, i int) int32 {
-		id, kind, _ := strings.Cut(asks[i], " ")
-		code, _ := send(t, p, who, "POST", "/api/requests", "", `{"bookId":"`+id+`","kind":"`+kind+`"}`)
-		return code
-	}
-	for i := range 10 {
-		if code := ask(zoe, i); code != 200 {
-			t.Fatalf("request %d: %d", i+1, code)
-		}
-	}
-	if code := ask(zoe, 10); code != 409 {
-		t.Fatalf("the 11th: %d", code)
-	}
-	for i := range 11 {
-		if code := ask(as("1", "p1", "admin"), i); code != 200 {
-			t.Fatalf("the admin's request %d: %d", i+1, code)
-		}
-	}
-	now = now.Add(7 * 24 * time.Hour)
-	if code := ask(zoe, 10); code != 200 {
-		t.Fatalf("a week later: %d", code)
-	}
-}
-
-func TestWhoMayAsk(t *testing.T) {
-	p := start(t, &pretend.Fablarr{AskFirst: true, NotIDs: []string{"silo:9:p1"}})
-	ask := `{"bookId":"b6","kind":"ebook"}`
-	for name, c := range map[string]struct {
-		who    map[string]string
-		code   int32
-		status string
-	}{
-		"waits for the admin": {as("7", "p1", "user"), 200, "waiting"},
-		"the admin":           {as("1", "p1", "admin"), 200, "looking"},
-		"not allowed":         {as("9", "p1", "user"), 403, ""},
-		"no profile":          {as("7", "", "user"), 403, ""},
-		"nobody":              {nil, 403, ""},
+func TestCallsReachFablarr(t *testing.T) {
+	p, f := start(t, 200, `{"fine":true}`)
+	for _, c := range []struct{ method, path, body, want string }{
+		{"GET", "/api/find", "", "GET /api/requests/v1/find?q=salt+%26+year"},
+		{"GET", "/api/requests", "", "GET /api/requests/v1/requests"},
+		{"POST", "/api/requests", `{"bookId":"b6","kind":"ebook","admin":true}`, `POST /api/requests/v1/requests {"bookId":"b6","kind":"ebook"}`},
+		{"DELETE", "/api/requests/41", "", "DELETE /api/requests/v1/requests/41"},
 	} {
-		if code, a := send(t, p, c.who, "POST", "/api/requests", "", ask); code != c.code || a.Request.Status != c.status {
-			t.Errorf("%s: %d %+v", name, code, a)
+		if code, body := send(t, p, zoe(), c.method, c.path, c.body); code != 200 || body != f.answer || f.call != c.want {
+			t.Errorf("%s %s: %d %s, called %s", c.method, c.path, code, body, f.call)
 		}
+	}
+	for name, want := range map[string]string{"X-Api-Key": key, "X-Person-Id": "silo:7:p1", "X-Person-Name": "Zo%C3%AB", "X-Person-Admin": "false"} {
+		if got := f.from.Get(name); got != want {
+			t.Errorf("%s was %q", name, got)
+		}
+	}
+	admin := zoe()
+	admin["X-Silo-User-Role"] = "admin"
+	if send(t, p, admin, "GET", "/api/requests", ""); f.from.Get("X-Person-Admin") != "true" {
+		t.Error("the admin wasn't passed on")
 	}
 }
 
-func TestProblemsAreExplained(t *testing.T) {
-	zoe := as("7", "p1", "user")
-	if code, a := send(t, &plugin{}, zoe, "GET", "/api/requests", "", ""); code != 502 || !strings.Contains(a.Error, "set up") {
-		t.Errorf("no settings: %d %q", code, a.Error)
+func TestCallsThatStopHere(t *testing.T) {
+	p, f := start(t, 200, `{}`)
+	noProfile, sam := zoe(), zoe()
+	delete(noProfile, "X-Silo-Profile-Id")
+	sam["X-Silo-User-Id"] = "8" // has signed in since Zoë opened the page
+	for _, c := range []struct {
+		name         string
+		who          map[string]string
+		method, path string
+		code         int32
+	}{
+		{"nobody", nil, "GET", "/api/requests", 403},
+		{"no profile", noProfile, "GET", "/api/requests", 403},
+		{"someone else", sam, "POST", "/api/requests", 409},
+		{"unreadable", zoe(), "POST", "/api/requests", 400},
+		{"wrong method", zoe(), "POST", "/api/find", 404},
+		{"not a page file", zoe(), "GET", "/page/index.html", 404},
+		{"not a number", zoe(), "DELETE", "/api/requests/../check", 404},
+	} {
+		if code, body := send(t, p, c.who, c.method, c.path, ""); code != c.code || !strings.Contains(body, `"error"`) || f.call != "" {
+			t.Errorf("%s: %d %s, called %q", c.name, code, body, f.call)
+		}
 	}
-	p := start(t, &pretend.Fablarr{})
-	// 401 would tell the page that Silo's sign-in ran out, so a wrong key must not show up as one.
-	bad := &plugin{}
-	server := httptest.NewServer(&pretend.Fablarr{Key: "another"})
-	defer server.Close()
-	_ = bad.configure(t.Context(), settings(t, server.URL, key))
-	if code, a := send(t, bad, zoe, "GET", "/api/requests", "", ""); code != 502 || strings.Contains(a.Error, "key") {
-		t.Errorf("wrong key: %d %q", code, a.Error)
+	if code, _ := send(t, &plugin{}, zoe(), "GET", "/api/requests", ""); code != 502 {
+		t.Errorf("no settings: %d", code)
 	}
-	for _, c := range [][2]string{{"POST", "/api/find"}, {"GET", "/page/index.html"}, {"DELETE", "/api/requests/../check"}, {"DELETE", "/api/requests/-1"}} {
-		if code, _ := send(t, p, zoe, c[0], c[1], "", ""); code != 404 {
-			t.Errorf("%s: %d", c, code)
+}
+
+func TestRefusals(t *testing.T) {
+	for _, c := range []struct {
+		status int
+		answer string
+		code   int32
+		says   string
+	}{
+		{409, `{"error":"You've used all your requests"}`, 409, "used all"},
+		// To the page, 401 means that Silo's sign-in ran out.
+		{401, `{"error":"Request key needed"}`, 502, "isn't answering"},
+		{500, "oops", 502, "isn't answering"},
+		{302, "", 502, "isn't answering"},
+		{200, "<html>", 502, "isn't answering"},
+	} {
+		p, _ := start(t, c.status, c.answer)
+		if code, body := send(t, p, zoe(), "GET", "/api/requests", ""); code != c.code || !strings.Contains(body, c.says) {
+			t.Errorf("%d %s: %d %s", c.status, c.answer, code, body)
 		}
 	}
 }
 
 func TestCheckConnection(t *testing.T) {
-	server := httptest.NewServer(&pretend.Fablarr{Key: key})
-	defer server.Close()
-	elsewhere := 0
-	other := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { elsewhere++ }))
-	defer other.Close()
-	redirect := httptest.NewServer(http.RedirectHandler(other.URL, http.StatusFound))
-	defer redirect.Close()
-
-	for name, c := range map[string]struct {
-		url, key string
-		ok       bool
+	const right = `{"app":"Fablarr","version":1}`
+	for _, c := range []struct {
+		name, answer string
+		status       int
+		says         string
 	}{
-		"right":          {server.URL + "/", key, true},
-		"wrong key":      {server.URL, "wrong", false},
-		"no key":         {server.URL, "", false},
-		"no address":     {"", key, false},
-		"other scheme":   {"file:///etc/passwd", key, false},
-		"nothing there":  {"http://127.0.0.1:1", key, false},
-		"sent elsewhere": {redirect.URL, key, false},
+		{"right", right, 200, ""},
+		{"wrong key", `{"error":"Request key needed"}`, 401, "didn't accept"},
+		{"another app", `{}`, 200, "isn't a version"},
 	} {
-		res, err := (&plugin{}).TestConfiguration(t.Context(), &pluginv1.TestConfigurationRequest{Config: settings(t, c.url, c.key)})
-		if err != nil || res.GetOk() != c.ok || strings.Contains(res.GetMessage(), key) || (!c.ok && res.GetMessage() == "") {
-			t.Errorf("%s: %v %v", name, res, err)
-		}
+		server := httptest.NewServer(&pretend{status: c.status, answer: c.answer})
+		check(t, c.name, server.URL+"/", key, c.says)
+		server.Close()
 	}
-	if elsewhere != 0 {
-		t.Error("the key followed a redirect")
+	check(t, "no key", "http://fablarr:8787", " ", "key is missing")
+	check(t, "no address", "", key, "should look like")
+	check(t, "not a web address", "file:///etc/passwd", key, "should look like")
+	check(t, "nothing there", "http://127.0.0.1:1", key, "couldn't reach")
+}
+
+func check(t *testing.T, name, url, key, says string) {
+	t.Helper()
+	res, err := (&plugin{}).TestConfiguration(t.Context(), &pluginv1.TestConfigurationRequest{Config: settings(url, key)})
+	if err != nil || res.GetOk() != (says == "") || !strings.Contains(res.GetMessage(), says) {
+		t.Errorf("%s: %v %v", name, res, err)
 	}
 }
 
-func TestManifest(t *testing.T) {
+func TestManifestAndPage(t *testing.T) {
 	m, err := sdkmanifest.Load(manifest)
 	if err != nil {
 		t.Fatal(err)
@@ -215,9 +173,12 @@ func TestManifest(t *testing.T) {
 			t.Errorf("%s is open to %s", r.GetPath(), r.GetAccess())
 		}
 	}
-	for path, f := range files {
-		if res, err := (&plugin{}).Handle(t.Context(), &pluginv1.HandleHTTPRequest{Method: "GET", Path: path}); err != nil || len(res.GetBody()) == 0 {
-			t.Errorf("%s is missing: %v", f.name, err)
+	for path := range files {
+		if code, body := send(t, &plugin{}, zoe(), "GET", path, ""); code != 200 || body == "" {
+			t.Errorf("%s: %d", path, code)
 		}
+	}
+	if _, body := send(t, &plugin{}, zoe(), "GET", "/", ""); !strings.Contains(body, `data-person="silo:7:p1"`) {
+		t.Error("the page doesn't say whose it is")
 	}
 }
