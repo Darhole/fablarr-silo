@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Library Card</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<!-- This page shares Silo's address, so it may only run its own script and talk to Silo. Covers come from elsewhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src https:; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="page.css">
+<script src="page.js" defer></script>
+</head>
+<body>
+<main>
+  <a class="back" href="/">Back to Silo</a>
+
+  <section id="card" aria-labelledby="heading">
+    <div>
+      <h1 id="heading">Library Card</h1>
+      <p id="name"></p>
+    </div>
+    <div>
+      <div id="stamps" aria-hidden="true"></div>
+      <p id="left"></p>
+    </div>
+  </section>
+
+  <form id="search" role="search">
+    <label for="q">Find a book to ask for</label>
+    <div>
+      <input id="q" type="search" placeholder="Title, author or series" maxlength="200" autocomplete="off" required>
+      <button class="main">Search</button>
+    </div>
+  </form>
+
+  <p id="message" role="status"></p>
+
+  <section id="results" aria-labelledby="results-heading" hidden>
+    <header>
+      <h2 id="results-heading">Results</h2>
+      <button id="clear" type="button">Clear search</button>
+    </header>
+    <ul id="books"></ul>
+  </section>
+
+  <section aria-labelledby="requests-heading">
+    <header><h2 id="requests-heading">My requests</h2></header>
+    <p id="none" hidden>Nothing yet. Books you ask for show up here, and you can see how far each one has come.</p>
+    <ul id="requests"></ul>
+  </section>
+</main>
+</body>
+</html>

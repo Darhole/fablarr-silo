@@ -1,0 +1,48 @@
+{
+  "plugin_id": "darhole.fablarr",
+  "version": "0.1.0",
+  "checksum": "__CHECKSUM__",
+  "silo_api_version": "v1",
+  "category": "Requests",
+  "presentation": {
+    "display_name": "Fablarr for Silo",
+    "summary": "Adds Library Card, a page where people ask for audiobooks and ebooks.",
+    "description_markdown": "People search for a book and ask for the audiobook, the ebook or both. Fablarr keeps the requests, the limits and who may ask, and does the rest.",
+    "setup_markdown": "1. Set a request key in Fablarr.\n2. Enter Fablarr's address and that key below.\n3. Press Check Connection, then save.\n\nLibrary Card then shows up in the sidebar under Apps."
+  },
+  "supported_platforms": [{ "os": "linux", "arch": "arm64" }],
+  "metadata": { "configuration_check": true },
+  "capabilities": [
+    {
+      "type": "http_routes.v1",
+      "id": "library-card",
+      "display_name": "Library Card",
+      "description": "The page where people ask for books."
+    }
+  ],
+  "http_routes": [
+    { "id": "page", "method": "GET", "path": "/", "access": "authenticated", "navigable": true, "navigation_label": "Library Card", "navigation_kind": "user" },
+    { "id": "style", "method": "GET", "path": "/page.css", "access": "authenticated" },
+    { "id": "script", "method": "GET", "path": "/page.js", "access": "authenticated" },
+    { "id": "find", "method": "GET", "path": "/api/find", "access": "authenticated" },
+    { "id": "requests", "method": "GET", "path": "/api/requests", "access": "authenticated" },
+    { "id": "ask", "method": "POST", "path": "/api/requests", "access": "authenticated" },
+    { "id": "withdraw", "method": "DELETE", "path": "/api/requests/*", "access": "authenticated" }
+  ],
+  "global_config_schema": [
+    {
+      "key": "connection",
+      "title": "Fablarr",
+      "description": "Where Fablarr is, and the key that lets this plugin pass on requests.",
+      "required": true,
+      "json_schema": "{\"type\":\"object\",\"properties\":{\"url\":{\"type\":\"string\"},\"key\":{\"type\":\"string\",\"writeOnly\":true}},\"required\":[\"url\",\"key\"],\"additionalProperties\":false}",
+      "admin_form": {
+        "submit_label": "Save",
+        "fields": [
+          { "key": "url", "label": "Address", "description": "As the Silo server reaches it.", "control": "ADMIN_FORM_CONTROL_TEXT", "placeholder": "http://fablarr:8787", "required": true },
+          { "key": "key", "label": "Request key", "description": "Fablarr's request key, not its password.", "control": "ADMIN_FORM_CONTROL_PASSWORD", "required": true, "secret": true }
+        ]
+      }
+    }
+  ]
+}
