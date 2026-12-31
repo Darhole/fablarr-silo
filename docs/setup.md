@@ -4,7 +4,7 @@ You need admin access to Silo and Fablarr, a Silo running its Linux arm64 contai
 
 ## 1. Get Fablarr ready
 
-Follow [Let people ask for books in Silo](https://github.com/Darhole/fablarr/blob/main/docs/setup.md#let-people-ask-for-books-in-silo) in Fablarr's setup guide. It makes the request key and puts Fablarr on a network Silo can reach.
+Follow [Let people ask for books in Silo](https://github.com/Darhole/fablarr/blob/main/docs/setup.md#let-people-ask-for-books-in-silo) in Fablarr's setup guide. It puts Fablarr on a network Silo can reach and shows where to make the request key.
 
 ## 2. Decide who may ask
 
@@ -43,17 +43,17 @@ Raise `version` in `manifest.json`, build it and upload it again. Plugins you up
 
 ## Change the key
 
-Save a new key in Fablarr's `secrets/request_key`, run `docker compose up -d --force-recreate` there, then enter it in the plugin's settings. Library Card can't reach Fablarr until both match.
+In Fablarr, open Settings > Requests from other people and press **Make a new key**. The old one stops working at once, so Library Card can't reach Fablarr until you enter the new one in the plugin's settings.
 
 ## Remove it
 
-Uninstall it in Silo under Admin > Plugins. Requests and wanted books stay in Fablarr. To stop other apps asking altogether, take `REQUEST_KEY_FILE` out of Fablarr's `compose.yml` and run `docker compose up -d` there.
+Uninstall it in Silo under Admin > Plugins. Requests and wanted books stay in Fablarr. To stop other apps asking altogether, press **Turn off** next to the key in Fablarr's Settings.
 
 ## If something's wrong
 
 | What you see | What to check |
 |---|---|
-| "Fablarr didn't accept the request key" | The key in Silo is the one in Fablarr's `secrets/request_key`, and Fablarr was restarted after it was made |
+| "Fablarr didn't accept the request key" | The key in Silo is the one Fablarr shows in Settings > Requests from other people |
 | "The address should look like http://fablarr:8787" | It's a full address that starts with `http://` or `https://` |
 | "Fablarr isn't answering right now" | Fablarr is running, on a network Silo is on, and has `ALLOWED_HOSTS: fablarr` |
 | "Library Card isn't set up yet" | The address and key are saved in the plugin's settings |
