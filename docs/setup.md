@@ -1,6 +1,6 @@
 # Set it up
 
-You need admin access to Silo and Fablarr, a Silo running its Linux arm64 container, and Docker at `/usr/local/bin/docker`, where the build script looks for it.
+You need admin access to Silo and Fablarr, and Docker to build the plugin with.
 
 ## 1. Get Fablarr ready
 
@@ -27,11 +27,11 @@ In a terminal, in the folder with the plugin's code:
 ./build.sh
 ```
 
-This leaves the plugin at `dist/fablarr-for-silo`.
+This leaves two files in `dist`. Use `fablarr-for-silo-amd64` if Silo runs on an Intel or AMD computer, and `fablarr-for-silo-arm64` on an Apple silicon Mac, a Raspberry Pi or another ARM computer.
 
 ## 4. Install it in Silo
 
-1. In Silo, open Admin > Plugins > Catalog. At the bottom, choose `dist/fablarr-for-silo` and press **Upload**. Silo marks it as unverified, because it isn't from Silo's own catalog.
+1. In Silo, open Admin > Plugins > Catalog. At the bottom, choose the file for your computer and press **Upload**. Silo marks it as unverified, because it isn't from Silo's own catalog.
 2. Enter Fablarr's address as Silo reaches it, usually `http://fablarr:8787`, and the request key. That isn't Fablarr's password.
 3. Press **Check connection**, then save.
 
