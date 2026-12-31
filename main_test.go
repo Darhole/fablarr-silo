@@ -201,3 +201,23 @@ func TestKeyNeverEchoed(t *testing.T) {
 		server.Close()
 	}
 }
+
+func TestPrivateUpstreamData(t *testing.T) {
+	for _, c := range []struct {
+		status int
+		body   string
+	}{
+		{200, `{"books":[{"title":"\u006dade-up-key"}]}`},
+		{200, `{"\u006dade-up-key":"secret"}`},
+		{500, `{"error":"private-marker"}`},
+	} {
+		p, f := start(t, c.status, c.body)
+		code, body := send(t, p, zoe(), "GET", "/api/requests", "")
+		if code != 502 || strings.Contains(body, "private-marker") {
+			t.Fatal("unsafe answer reached Library Card")
+		}
+		server := httptest.NewServer(f)
+		check(t, "private answer", server.URL, key, "wasn't usable")
+		server.Close()
+	}
+}

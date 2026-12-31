@@ -120,7 +120,7 @@ func (c *Client) call(ctx context.Context, p *Person, method, path string, body 
 	if err != nil {
 		return nil, errors.New("couldn't read Fablarr's answer")
 	}
-	if len(answer) > maxAnswer || bytes.Contains(answer, []byte(c.key)) {
+	if len(answer) > maxAnswer || !safeAnswer(answer, c.key) || res.StatusCode >= 500 {
 		return nil, errors.New("Fablarr's answer wasn't usable")
 	}
 	if res.StatusCode != http.StatusOK {
@@ -128,13 +128,25 @@ func (c *Client) call(ctx context.Context, p *Person, method, path string, body 
 			Error string `json:"error"`
 		}
 		_ = json.Unmarshal(answer, &no) // Without a sentence, the status has to do.
-		if strings.Contains(no.Error, c.key) {
-			no.Error = ""
-		}
 		return nil, &Refusal{Status: res.StatusCode, Message: no.Error}
 	}
-	if !json.Valid(answer) {
-		return nil, errors.New("Fablarr's answer wasn't usable")
-	}
 	return answer, nil
+}
+
+// Check decoded keys and values, including escaped strings and duplicate fields.
+func safeAnswer(answer []byte, key string) bool {
+	if !json.Valid(answer) || bytes.Contains(answer, []byte(key)) {
+		return false
+	}
+	decoder := json.NewDecoder(bytes.NewReader(answer))
+	decoder.UseNumber()
+	for {
+		token, err := decoder.Token()
+		if err != nil {
+			return err == io.EOF
+		}
+		if text, ok := token.(string); ok && strings.Contains(text, key) {
+			return false
+		}
+	}
 }

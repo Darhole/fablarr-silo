@@ -2,6 +2,10 @@
 
 These numbers identify plugin builds in the manifest.
 
+## 0.2.6
+
+- Check decoded JSON for echoed request keys and keep server error details out of Library Card and connection checks.
+
 ## 0.2.5
 
 - Stop an echoed request key from reaching Library Card, the connection check or logs. Connection failures now avoid repeating private details from the upstream server.
