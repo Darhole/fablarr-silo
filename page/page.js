@@ -18,7 +18,7 @@ function el(tag, props = {}, ...children) {
   return node;
 }
 
-const date = (ms) => new Date(ms).toLocaleDateString([], { month: "long", day: "numeric" });
+const date = new Intl.DateTimeFormat([], { month: "long", day: "numeric" }).format;
 
 function say(text, problem = false) {
   $("message").textContent = text;
