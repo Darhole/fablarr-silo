@@ -1,0 +1,15 @@
+# How CodeRabbit reviews pull requests: https://docs.coderabbit.ai/reference/configuration
+tone_instructions: "Use plain, short sentences. The owner isn't a developer. Say what goes wrong for a person using it, then the smallest fix."
+reviews:
+  profile: chill
+  sequence_diagrams: false
+  in_progress_fortune: false
+  path_instructions:
+    - path: "**/*.go"
+      instructions: >-
+        The request key must not reach the browser, errors or logs. Who is asking has to come from the signed-in Silo
+        profile, never from the page. Redirects are refused.
+    - path: "page/**"
+      instructions: Everything from Fablarr goes on the page as text, never as HTML. Check keyboard use and phone width.
+    - path: "**/*.md"
+      instructions: Check statements against the code. docs/using.md is for people who only use Library Card.
