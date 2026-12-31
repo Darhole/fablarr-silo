@@ -86,6 +86,16 @@ func TestCallsReachFablarr(t *testing.T) {
 	}
 }
 
+func TestLowercaseContentType(t *testing.T) {
+	p, _ := start(t, 200, "{}")
+	headers := zoe()
+	delete(headers, "Content-Type")
+	headers["content-type"] = "application/json"
+	if code, _ := send(t, p, headers, "POST", "/api/requests", `{"bookId":"b6","kind":"ebook"}`); code != 200 {
+		t.Fatalf("lowercase content-type returned %d", code)
+	}
+}
+
 func TestCallsThatStopHere(t *testing.T) {
 	p, f := start(t, 200, `{}`)
 	noProfile, sam, plain := zoe(), zoe(), zoe()
