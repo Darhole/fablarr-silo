@@ -19,12 +19,7 @@ A Silo plugin that lets people ask for audiobooks and ebooks. It adds a page cal
 
 ## Safety
 
-- The plugin uses Silo’s signed-in account and profile. After a profile switch, reload older tabs.
-- The request key stays in Silo's plugin settings. Keep it private. A key holder can impersonate any profile, including an admin.
-- The plugin sends book requests to Fablarr. Fablarr can share names and titles with a Discord channel. Covers load in the person's browser from the book sites Fablarr uses.
-- Book details are shown as text, never as code.
-
-Silo runs plugins with its own access, as it does every plugin, so only install a build you trust. [Security](SECURITY.md) has the precautions to take, and how to report a problem privately.
+Silo runs plugins with its own access, so only install a build you trust. Keep the request key private. Anyone with it who can reach Fablarr can ask for books as an admin. [Security](SECURITY.md) has the other precautions, and how to report a problem privately.
 
 ## The code
 

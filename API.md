@@ -33,7 +33,7 @@ For the connection test. Answers `{"app": "Fablarr", "version": 1}`.
 
 `q` is 1 to 200 characters. Answers `{"books": [Book]}`, from several catalogues with duplicates removed.
 
-Fablarr budgets about 6.5 seconds for catalogue and series lookups. Allow two simultaneous lookups per profile. Once six profiles are active, Fablarr refuses new lookups. In any minute it accepts up to 30 per profile and 120 overall. These limits are separate from request changes.
+Fablarr budgets about 6.5 seconds for catalogue and series lookups. Each profile can have two lookups at once. Once six profiles are active, Fablarr refuses new lookups. In any minute it accepts up to 30 per profile and 120 overall. These limits are separate from request changes.
 
 ### `GET /requests`
 

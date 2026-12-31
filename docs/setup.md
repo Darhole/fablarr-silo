@@ -13,9 +13,9 @@ In Fablarr, open Settings > Requests.
 At first, everyone may ask for 10 books every 7 days, and each request goes straight onto the wanted list. Each Silo profile has its own limit.
 
 - To see requests first, tick **Ask me before adding a book**.
-- To choose who may ask, untick **New people may ask for books**. People show up here once they've opened Library Card, and you can then allow each one.
+- To choose who may ask, untick **New people may ask for books**. Each person appears under **People** once they've opened Library Card, and you can allow them there.
 
-Press **Save rules**. Changing the default for new people leaves existing profiles alone. Under **People**, edit **May ask** or **Limit** for an existing profile. Each change saves automatically. Clear the limit to use the default. Silo admins have no limit and never need approval.
+Press **Save rules**. Changing the rules for new people leaves existing profiles alone. Changes under **People** save by themselves. Clear a person's **Limit** to use the usual one. Silo admins have no limit and never need approval.
 
 If Fablarr's automatic search is on, an accepted request can be found and downloaded without you seeing it first.
 
@@ -31,7 +31,7 @@ Tell readers if Fablarr [posts requests to Discord](https://github.com/Darhole/f
    ```
 
 3. Find **Fablarr for Silo** in the catalog and install it. Silo picks the build for your server's processor. It says the plugin is from an external source, because Silo's own team hasn't reviewed it.
-4. Enter Fablarr's address as Silo reaches it, usually `http://fablarr:8787`, and the request key. That isn't Fablarr's password.
+4. Enter Fablarr's address as Silo reaches it, usually `http://fablarr:8787`, and the request key. That isn't Fablarr's password. If Fablarr is on another computer, use `http://<its IP address>:8787`. The network and `ALLOWED_HOSTS` changes aren't needed then.
 5. Press **Check Connection**, then save.
 
 Library Card then appears in the sidebar under Apps. Open it in a browser with a profile selected. **My requests** should load.
@@ -63,6 +63,6 @@ Uninstall it in Silo under Admin > Plugins. Requests and wanted books stay in Fa
 | "Fablarr didn't accept the request key" | The key in Silo is the one Fablarr shows in Settings > Requests |
 | "The address should look like `http://fablarr:8787`" | It's a full address that starts with `http://` or `https://`. Leave out logins and `/api/requests/v1`. Use the final address because the plugin refuses redirects |
 | "This address isn't allowed" | Add the hostname Silo uses to Fablarr’s `ALLOWED_HOSTS` and recreate the container |
-| "Fablarr isn't answering right now" | Run **Check Connection**. Check the saved key, shared network and address. A timeout or unusable reply can also cause this message |
+| "Fablarr isn't answering right now" | Run **Check Connection**, and check the address and that both are on the same network. A slow or garbled reply shows this message too |
 | "Library Card isn't set up yet" | The address and key are saved in the plugin's settings |
 | No link in the sidebar | The plugin is turned on, and you're in Silo's web app |

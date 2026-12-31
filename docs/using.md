@@ -6,7 +6,7 @@ Library Card is where you ask for audiobooks and ebooks. Open Silo in a web brow
 
 Search by title, author or series, then choose **Ask for audiobook** or **Ask for ebook**. You can ask for both.
 
-Under the search box, **Audiobooks** and **Ebooks** filter the catalogue’s suggestions. Both filters also show books with a status for that format. If something is missing there, look in **All Results**.
+Choose **Audiobooks** or **Ebooks** under the search box to narrow the results. That relies on what the book catalogues list, so if a book is missing, choose **All Results**.
 
 If it's already on the list or on its way, choose **Follow**. It then shows up in your requests without using one of yours.
 
