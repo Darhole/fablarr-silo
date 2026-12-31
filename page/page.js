@@ -162,23 +162,29 @@ function done(now, text) {
 }
 
 let searched = "";
+let searches = 0;
+/** Shows what's found, unless the search was cleared or overtaken meanwhile. Says whether it did. */
 async function search(q) {
-  ({ books } = await call("api/find", {}, { q }));
+  const mine = ++searches;
+  const answer = await call("api/find", {}, { q });
+  if (mine !== searches) return false;
+  books = answer.books;
   searched = q;
   showBooks();
   $("results").hidden = false;
+  return true;
 }
 
 $("search").onsubmit = (event) => {
   event.preventDefault();
   say("Searching…");
   press(event.submitter, async () => {
-    await search($("q").value);
-    say(books.length ? "" : "No books found. Try fewer words, or just the author.");
+    if (await search($("q").value)) say(books.length ? "" : "No books found. Try fewer words, or just the author.");
   });
 };
 $("show").onchange = showBooks;
 $("clear").onclick = () => {
+  searches++;
   $("results").hidden = true;
   $("q").value = "";
   $("q").focus();
