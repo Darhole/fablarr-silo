@@ -35,7 +35,7 @@ Fablarr answers within about 7 seconds, with whatever it has found by then. The 
 
 ### `GET /requests`
 
-Answers `{"me": Me, "requests": [Request]}`, newest first.
+Answers `{"me": Me, "requests": [Request]}`, newest first. For long histories, Fablarr returns the newest requests that fit in 1.9 MB. To get older entries, use `GET /requests?before=123` with the last request ID from the previous page. Stop on an empty page. Limits always include the full history.
 
 ### `POST /requests`
 
@@ -113,5 +113,5 @@ Withdraws the person's own request, while `canWithdraw` is true. That frees its 
 | 403 | This person may not ask, or Fablarr doesn't know the address it was called by |
 | 404 | No such request of theirs, or the search result has expired |
 | 409 | They've reached their limit, or it's too late to withdraw |
-| 429 | Too many wrong keys or book lookups. Try again in a minute |
+| 429 | Too many wrong keys, book lookups or request changes. Asking and withdrawing share a limit of 30 changes per profile and 240 across all profiles per minute. Try again in a minute |
 | 502 | The book lookups can't be reached |
