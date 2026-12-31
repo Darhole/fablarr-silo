@@ -1,0 +1,13 @@
+# Posts commits to main in the owner's Discord. Copies of this repo have no address to post to, so there it does nothing.
+name: Discord
+on:
+  push: { branches: [main] }
+permissions: {}
+jobs:
+  commits:
+    runs-on: ubuntu-latest
+    env:
+      WEBHOOK: ${{ secrets.DISCORD_COMMITS }}
+    steps:
+      - if: env.WEBHOOK != ''
+        run: curl -fsS --retry 3 -H "Content-Type: application/json" -H "X-GitHub-Event: push" -d "@$GITHUB_EVENT_PATH" "$WEBHOOK"
