@@ -52,7 +52,9 @@ h2 { font-size: 20px; }
 
 li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 14px 0; border-top: 1px solid var(--raised); }
 .cover { width: 64px; height: 92px; border-radius: 6px; background: var(--raised); overflow: hidden; display: grid; place-items: center; font-size: 26px; font-weight: 700; color: var(--soft); }
-.cover img { width: 100%; height: 100%; object-fit: cover; }
+/* Audiobook covers are square, book covers are tall. Both show whole. */
+.cover:has(img) { height: auto; background: none; }
+.cover img { display: block; width: 100%; }
 h3 { font-size: 16px; line-height: 1.35; }
 .soft { font-size: 14px; color: var(--soft); }
 .actions { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
