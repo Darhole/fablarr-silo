@@ -41,13 +41,13 @@ Answers `{"me": Me, "requests": [Request]}`, newest first.
 
 Send `{"bookId": "...", "kind": "audiobook"}`. Kind is `audiobook` or `ebook`. Answers `{"request": Request, "me": Me}`.
 
-- Asking again for the same book and kind changes nothing and answers with the request that's already there, even a declined one.
+- Asking again for the same book and kind changes nothing and answers with the request that's already there, even a declined one. If a declined book is on the list after all, asking joins it.
 - A book that's already in the library or on its way is joined: the person follows it, and it doesn't count toward their limit.
 - Otherwise it's approved at once, or waits if Fablarr is set to ask the admin first.
 
 ### `DELETE /requests/{id}`
 
-Withdraws the person's own request, while `canWithdraw` is true. That frees its place in their limit. If nobody else wants the book and it's only on the wanted list because of this request, it comes off the list. Answers `{"me": Me}`.
+Withdraws the person's own request, while `canWithdraw` is true. That frees its place in their limit. A book that's on the wanted list because someone asked for it comes off once nobody wants it. A book the admin added stays. Answers `{"me": Me}`.
 
 ## Shapes
 
@@ -82,8 +82,8 @@ Withdraws the person's own request, while `canWithdraw` is true. That frees its 
 | Status | Meaning |
 |---|---|
 | `waiting` | The admin hasn't decided yet |
-| `looking` | Approved and on the wanted list, or needs the admin's attention |
-| `downloading` | On its way |
+| `looking` | Approved and on the wanted list |
+| `downloading` | On its way. Also when the download needs the admin's attention |
 | `available` | In the library |
 | `declined` | The admin said no, or took the book off the list. `reason` may say why |
 
