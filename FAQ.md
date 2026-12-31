@@ -20,9 +20,13 @@ Following a book already on the wanted list costs nothing. Asking for both forma
 
 Another tab may have changed the active Silo profile. Check who is signed in before reloading. If you see a message about too many lookups, wait a minute and try again.
 
+## Who sees my requests?
+
+The server owner sees your name and book choices. If the owner enables Discord posts, people in that channel can see them too. The decline reason stays out of Discord.
+
 ## Which build should I upload?
 
-Choose the processor running the Silo server. Use `amd64` for 64-bit Intel or AMD and `arm64` for 64-bit ARM. The computer or phone opening Library Card can use a different processor.
+[Match the Linux build to the Silo server](docs/setup.md#3-build-the-plugin), even if you open Library Card on another device.
 
 ## Do I edit the version when upgrading?
 

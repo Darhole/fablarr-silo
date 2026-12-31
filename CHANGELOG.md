@@ -1,21 +1,13 @@
 # Fablarr for Silo changes
 
-These numbers identify plugin builds in the manifest.
+## Unreleased
 
-## 0.2.6
+### Library Card
 
-- Check decoded JSON for echoed request keys and keep server error details out of Library Card and connection checks.
+- Search results show a book’s position in its series when known.
+- Connection checks and Library Card reject replies that repeat the request key. Server failures show a generic message to readers.
 
-## 0.2.5
+### Installation and maintenance
 
-- Stop an echoed request key from reaching Library Card, the connection check or logs. Connection failures now avoid repeating private details from the upstream server.
-- Clarify first sign-in and the request API’s lookup limits.
-- [Upgrade manually](docs/setup.md#update-it) with the build for your Silo server. If you suspect a key was exposed, [replace it](docs/setup.md#change-the-key) in Fablarr and Silo.
-
-## 0.2.4
-
-- Show a book’s position in its series in search results.
-
-## 0.2.3
-
-- Add a Linux build for Intel and AMD alongside the ARM build, automatic checks and security guidance.
+- [Choose a Linux build](docs/setup.md#3-build-the-plugin) for 64-bit Intel, AMD or ARM. [Upload updates manually](docs/setup.md#update-it).
+- GitHub runs tests, looks for leaked secrets and checks for known Go vulnerabilities. Dependabot checks for dependency updates.

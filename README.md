@@ -1,6 +1,6 @@
 # Fablarr for Silo
 
-A Silo plugin that lets people ask for audiobooks and ebooks. It adds a page called Library Card, where they search for a book, ask for it and see how far it's come. [Fablarr](https://github.com/Darhole/fablarr) keeps the requests, the limits and who may ask, and finds the books.
+A Silo plugin that lets people ask for audiobooks and ebooks. It adds a page called Library Card, where they search for a book, ask for it and see how far it's come. [Fablarr](https://github.com/Darhole/fablarr) keeps the requests, the limits and who may ask, and decides when to search for releases.
 
 ![Library Card](docs/images/library-card.png)
 
@@ -14,14 +14,14 @@ A Silo plugin that lets people ask for audiobooks and ebooks. It adds a page cal
 ## Before you install it
 
 - The page works in Silo's web app, including on a phone's browser. Silo's own phone and TV apps don't show plugin pages.
-- It needs an up-to-date Fablarr with a request key.
+- Finish Fablarr’s first sign-in and make a request key under **Settings > Requests**. You can take requests while downloads are locked.
 - It was tested with Silo 0.24.0, and is built for Silo on Linux, on Intel, AMD and ARM processors. Only ARM has been tried on a real server.
 
 ## Safety
 
-- Silo tells the plugin who is signed in, so the page can't ask as someone else.
-- The request key stays in Silo's plugin settings. The page never gets it, and it isn't logged. Keep it private: anyone with it can ask for books as an admin, or see and withdraw other people's requests. It doesn't open Fablarr's own page.
-- The plugin only talks to Fablarr. Covers load in the person's browser from the book sites Fablarr uses.
+- The plugin uses Silo’s signed-in account and profile. After a profile switch, reload older tabs.
+- The request key stays in Silo's plugin settings. Keep it private. A key holder can impersonate any profile, including an admin.
+- The plugin sends book requests to Fablarr. Fablarr can share names and titles with a Discord channel. Covers load in the person's browser from the book sites Fablarr uses.
 - Book details are shown as text, never as code.
 
 Silo runs plugins with its own access, as it does every plugin, so only install a build you trust. [Security](SECURITY.md) has the precautions to take, and how to report a problem privately.
