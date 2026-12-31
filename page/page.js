@@ -107,7 +107,9 @@ function showBooks() {
   $("no-match").hidden = shown.length > 0 || !books.length;
   $("no-match").textContent = `No ${only === "ebook" ? "ebooks" : "audiobooks"} in these results. All Results has ${books.length}.`;
   $("books").replaceChildren(...shown.map((b) => {
-    const about = [b.series && `${b.series}${b.seriesNo ? ` ${b.seriesNo}` : ""}`, b.year].filter(Boolean).join(", ");
+    // The count is left out for a book between two others, such as 2.5.
+    const of = Number.isInteger(Number(b.seriesNo)) && b.seriesTotal > 1 && b.seriesNo <= b.seriesTotal ? ` of ${b.seriesTotal}` : "";
+    const about = [b.series, b.series && b.seriesNo && `Book ${b.seriesNo}${of}`, b.year].filter(Boolean).join(", ");
     return el("li", {},
       cover(b),
       el("div", {},
