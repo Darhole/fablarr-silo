@@ -8,7 +8,7 @@ Finish Fablarr’s first sign-in with the setup code in its container log if nee
 
 ## 2. Decide who may ask
 
-In Fablarr, open Settings > Requests from other people.
+In Fablarr, open Settings > Requests.
 
 At first, everyone may ask for 10 books every 7 days, and each request goes straight onto the wanted list. Each Silo profile has its own limit.
 
@@ -49,17 +49,17 @@ If you maintain a modified build, see [Preparing a plugin update](../CONTRIBUTIN
 
 ## Change the key
 
-In Fablarr, open Settings > Requests from other people and press **Make a new key**. The old one stops working at once, so Library Card can't reach Fablarr until you enter the new one in the plugin's settings.
+In Fablarr, open Settings > Requests and press **Make a new key**. The old one stops working at once, so Library Card can't reach Fablarr until you enter the new one in the plugin's settings.
 
 ## Remove it
 
-Uninstall it in Silo under Admin > Plugins. Requests and wanted books stay in Fablarr. To stop other apps asking altogether, press **Turn off** next to the key in Fablarr's Settings.
+Uninstall it in Silo under Admin > Plugins. Requests and wanted books stay in Fablarr. To stop other apps asking altogether, press **Turn off** next to the key in Fablarr's Settings > Requests.
 
 ## If something's wrong
 
 | What you see | What to check |
 |---|---|
-| "Fablarr didn't accept the request key" | The key in Silo is the one Fablarr shows in Settings > Requests from other people |
+| "Fablarr didn't accept the request key" | The key in Silo is the one Fablarr shows in Settings > Requests |
 | "The address should look like http://fablarr:8787" | It's a full address that starts with `http://` or `https://` |
 | "Fablarr isn't answering right now" | Fablarr is running, on a network Silo is on, and has `ALLOWED_HOSTS: fablarr` |
 | "Library Card isn't set up yet" | The address and key are saved in the plugin's settings |
