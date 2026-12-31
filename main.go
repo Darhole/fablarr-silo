@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"html"
 	"log"
+	"mime"
 	"strconv"
 	"strings"
 
@@ -133,7 +134,7 @@ func (p *plugin) api(ctx context.Context, req *pluginv1.HandleHTTPRequest, viewe
 		return p.fablarr.Requests(ctx, person)
 	case req.GetMethod() == "POST" && req.GetPath() == "/api/requests":
 		// Another website can't send JSON here without the browser asking Silo first.
-		if !strings.HasPrefix(req.GetHeaders()["Content-Type"], "application/json") {
+		if kind, _, err := mime.ParseMediaType(req.GetHeaders()["Content-Type"]); err != nil || kind != "application/json" {
 			return nil, &fablarr.Refusal{Status: 415, Message: "Expected JSON."}
 		}
 		var ask struct{ BookID, Kind string }
