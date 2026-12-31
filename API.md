@@ -7,7 +7,9 @@ How other apps ask Fablarr for books. Version 1.
 - It lives under `/api/requests/v1` and has its own key, sent as `X-Api-Key`. The key opens nothing else in Fablarr, and Fablarr's own password doesn't open this.
 - Answers never include release names, sites, seeders, file paths or download details.
 - Fablarr keeps the requests, the limits and who may ask. The app only says who is asking.
-- Asking only adds a book to the wanted list. The `TRACKER_ACCESS` lock and the automatic search setting still decide what happens next.
+- A request can wait for approval, add a wanted book or follow an existing one. The `TRACKER_ACCESS` lock and the automatic search setting still decide what happens next.
+
+Finish Fablarr setup and [configure access](docs/setup.md#1-get-fablarr-ready) first. Send JSON with `Content-Type: application/json`. Fablarr reads up to 100,000 bytes for a request body. Success returns HTTP 200 and JSON. Times are Unix milliseconds.
 
 ## Who is asking
 
@@ -16,10 +18,10 @@ Every call except `check` carries these headers. The app must get them from its 
 | Header | Example | Meaning |
 |---|---|---|
 | `X-Person-Id` | `silo:12:9f3a` | The app, account and profile, always the same for one person. 1 to 200 letters, digits, `_`, `:`, `.` or `-` |
-| `X-Person-Name` | `Zo%C3%AB%20%28sam%29` | Name to show, percent-encoded. The plugin adds the Silo username to the profile name |
+| `X-Person-Name` | `Zo%C3%AB%20%28sam%29` | Name to show, percent-encoded. The plugin adds the username if it differs. Fablarr trims the decoded name to 100 characters and uses `Someone` for an empty or malformed name |
 | `X-Person-Admin` | `true` | Admins have no limit and don't need approval. Anything else means no |
 
-Fablarr remembers each person it sees, so the admin can pick who may ask.
+Fablarr trusts these headers. Keep the key on the server. Use distinct IDs across servers sharing a key. The plugin uses `silo:<user ID>:<profile ID>`, so two Silo servers can assign the same ID.
 
 ## Calls
 
@@ -31,11 +33,11 @@ For the connection test. Answers `{"app": "Fablarr", "version": 1}`.
 
 `q` is 1 to 200 characters. Answers `{"books": [Book]}`, from several catalogues with duplicates removed.
 
-Fablarr answers within about 7 seconds, with whatever it has found by then. The plugin gives up after 8, and Silo after 10.
+Fablarr budgets about 6.5 seconds for catalogue and series lookups. Allow two simultaneous lookups per profile. Once six profiles are active, Fablarr refuses new lookups. In any minute it accepts up to 30 per profile and 120 overall. These limits are separate from request changes.
 
 ### `GET /requests`
 
-Answers `{"me": Me, "requests": [Request]}`, newest first. For long histories, Fablarr returns the newest requests that fit in 1.9 MB. To get older entries, use `GET /requests?before=123` with the last request ID from the previous page. Stop on an empty page. Limits always include the full history.
+Answers `{"me": Me, "requests": [Request]}`, newest first. For long histories, Fablarr returns the newest requests that fit in 1.9 MB. To get older entries, use `GET /requests?before=123` with the last request ID from the previous page. Send 1–15 digits without a leading zero. Stop on an empty page. Library Card displays only the first page. Limits always include the full history.
 
 ### `POST /requests`
 
@@ -55,7 +57,7 @@ Withdraws the person's own request, while `canWithdraw` is true. That frees its 
 
 ```json
 {
-  "id": "k3f9",
+  "id": "8032cf312ab560af",
   "title": "The Lantern Office", "subtitle": null,
   "authors": ["Idris Vane"], "narrators": ["Mara Holt"],
   "series": "Lantern Office", "seriesNo": "1", "seriesTotal": 4,
@@ -65,11 +67,11 @@ Withdraws the person's own request, while `canWithdraw` is true. That frees its 
 }
 ```
 
-- `id` names a search result. Fablarr remembers the latest few thousand until it restarts. After that, asking answers 404 and the person searches again. The app sends back only this ID, so it can't put made-up book details into Fablarr.
+- `id` names a search result. Fablarr remembers the 3,000 most recent distinct results across all profiles in memory. After eviction or restart, repeat the lookup if the ID returns 404. The app sends back only this ID, so it can't put made-up book details into Fablarr.
 - `cover` is an `https://` address or null.
 - `seriesTotal` is how many numbered books the series has, or null if that isn't known yet.
-- `kinds` says which kinds the result suits, for filtering. `audiobook` is there if a catalogue lists a recording, and `ebook` unless the title is a full-cast or dramatized edition. Either is also there if that kind is on the list or in the library. It's only a guide: either kind can be asked for.
-- `audiobook` and `ebook` say where each one is, with a status from the table below. `mine` is true if this person asked for it or follows it. Null means they can ask for it. Another person's request that is waiting or declined also shows as null.
+- `kinds` says which kinds the result suits, for filtering. `audiobook` is there if a catalogue lists a recording, and `ebook` unless the title is a full-cast or dramatized edition. A kind also appears whenever its status is visible, including a personal waiting or declined request. It's only a guide: either kind can be asked for.
+- `audiobook` and `ebook` say where each one is, with a status from the table below. `mine` is true if this person asked for it or follows it. Null means no status is visible. Check `canAsk` and `limit.left` before offering a new request. Another person's request that is waiting or declined also shows as null.
 
 **Request**
 
@@ -98,20 +100,20 @@ Withdraws the person's own request, while `canWithdraw` is true. That frees its 
 { "name": "Zoë (sam)", "canAsk": true, "limit": { "max": 10, "days": 7, "left": 6, "nextAt": 1767657600000 } }
 ```
 
-- `canAsk` is false for someone the admin hasn't allowed. They can still see their requests.
+- `canAsk` is false for someone the admin hasn't allowed. They can still look up titles, see their requests and withdraw eligible ones. Following requires permission but no spare allowance.
 - `limit` is null for someone without one, such as an admin. Audiobooks and ebooks count together. Declined, withdrawn and joined requests don't count.
-- `nextAt` is when the next place frees up, or null if none is used.
+- `nextAt` is when the next place frees up, or null if none is due, including a zero limit.
 
 ## Errors
 
-`{"error": "A sentence the person can read"}` with one of these. The app shows the sentence for 400, 403, 404 and 409.
+`{"error": "A sentence the person can read"}` with one of these. Library Card shows Fablarr’s message for ordinary refusals, including 429. It gives a generic connection error for 401, server errors, invalid JSON, replies over 2 MiB or replies containing the request key. The plugin refuses redirects and times out after eight seconds.
 
 | Code | When |
 |---|---|
 | 400 | Something is missing or wrong in the call |
-| 401 | The key is wrong or missing |
-| 403 | This person may not ask, or Fablarr doesn't know the address it was called by |
-| 404 | No such request of theirs, or the search result has expired |
+| 401 | Requests are off or the key is wrong, missing or changed during a POST |
+| 403 | Setup is incomplete, the host is unknown or this person may not ask |
+| 404 | Unknown route, expired result or no such request for this profile |
 | 409 | They've reached their limit, or it's too late to withdraw |
-| 429 | Too many wrong keys, book lookups or request changes. Asking and withdrawing share a limit of 30 changes per profile and 240 across all profiles per minute. Try again in a minute |
+| 429 | Too many simultaneous key checks (five in progress), book lookups or request changes. Asking and withdrawing share a limit of 30 changes per profile and 240 across all profiles per minute. Wait for capacity before retrying |
 | 502 | The book lookups can't be reached |

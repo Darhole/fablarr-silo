@@ -7,8 +7,8 @@
   "presentation": {
     "display_name": "Fablarr for Silo",
     "summary": "Adds Library Card, a page where people ask for audiobooks and ebooks.",
-    "description_markdown": "People search for a book and ask for the audiobook, the ebook or both. Fablarr keeps the requests, the limits and who may ask, and does the rest.",
-    "setup_markdown": "1. Give Fablarr a request key, as its setup guide says under \"Let people ask for books in Silo\".\n2. Enter Fablarr's address and that key below.\n3. Press Check Connection, then save.\n\nLibrary Card then shows up in the sidebar under Apps."
+    "description_markdown": "People search for a book and ask for the audiobook, the ebook or both. Readers can follow books and withdraw pending requests. In Fablarr, the owner sets limits and decides which requests need approval.",
+    "setup_markdown": "1. In Fablarr, open Settings > Requests. Press Make a key if needed, then Copy.\n2. Enter the address the Silo server uses to reach Fablarr and paste the request key below.\n3. Press Check Connection, then save.\n\nLibrary Card then shows up in the sidebar under Apps."
   },
   "supported_platforms": [{ "os": "linux", "arch": "amd64" }, { "os": "linux", "arch": "arm64" }],
   "metadata": { "configuration_check": true },
@@ -39,7 +39,7 @@
       "admin_form": {
         "submit_label": "Save",
         "fields": [
-          { "key": "url", "label": "Address", "description": "As the Silo server reaches it.", "control": "ADMIN_FORM_CONTROL_TEXT", "placeholder": "http://fablarr:8787", "required": true },
+          { "key": "url", "label": "Address", "description": "Use the base address without /api/requests/v1.", "control": "ADMIN_FORM_CONTROL_TEXT", "placeholder": "http://fablarr:8787", "required": true },
           { "key": "key", "label": "Request key", "description": "Fablarr's request key, not its password.", "control": "ADMIN_FORM_CONTROL_PASSWORD", "required": true, "secret": true }
         ]
       }
