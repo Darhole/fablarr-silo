@@ -6,6 +6,8 @@ You need to be an admin in Silo, and to have Fablarr running.
 
 Finish Fablarr’s first sign-in with the setup code in its container log if needed. Follow [Let people ask for books in Silo](https://github.com/Darhole/fablarr/blob/main/docs/setup.md#let-people-ask-for-books-in-silo) in Fablarr's setup guide. It puts Fablarr on a network Silo can reach and shows where to make the request key.
 
+If Fablarr and Silo are on different computers, skip the network and `ALLOWED_HOSTS` changes and only make the key. Fablarr's address is then `http://<its IP address>:8787`.
+
 ## 2. Decide who may ask
 
 In Fablarr, open Settings > Requests.
@@ -15,7 +17,7 @@ At first, everyone may ask for 10 books every 7 days, and each request goes stra
 - To see requests first, tick **Ask me before adding a book**.
 - To choose who may ask, untick **New people may ask for books**. Each person appears under **People** once they've opened Library Card, and you can allow them there.
 
-Press **Save rules**. Changing the rules for new people leaves existing profiles alone. Changes under **People** save by themselves. Clear a person's **Limit** to use the usual one. Silo admins have no limit and never need approval.
+Press **Save rules**. **New people may ask for books** only affects people who haven't opened Library Card yet. The limit and approval rules apply to everyone except admins, though a person's own **Limit** wins. Changes under **People** save by themselves. Clear a person's **Limit** to use the usual one. Silo admins have no limit and never need approval.
 
 If Fablarr's automatic search is on, an accepted request can be found and downloaded without you seeing it first.
 
@@ -31,7 +33,7 @@ Tell readers if Fablarr [posts requests to Discord](https://github.com/Darhole/f
    ```
 
 3. Find **Fablarr for Silo** in the catalog, press **Install** and confirm. Silo picks the build for your server's processor. It says the plugin is from an external source, because Silo's own team hasn't reviewed it.
-4. Enter Fablarr's address as Silo reaches it, usually `http://fablarr:8787`, and the request key. That isn't Fablarr's password. If Fablarr is on another computer, use `http://<its IP address>:8787`. The network and `ALLOWED_HOSTS` changes aren't needed then.
+4. Enter Fablarr's address as Silo reaches it, usually `http://fablarr:8787`, and the request key. That isn't Fablarr's password.
 5. Press **Check Connection**, then save.
 
 Library Card then appears in the sidebar under Apps. Open it in a browser with a profile selected. **My requests** should load.
