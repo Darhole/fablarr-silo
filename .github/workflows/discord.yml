@@ -10,4 +10,5 @@ jobs:
       WEBHOOK: ${{ secrets.DISCORD_COMMITS }}
     steps:
       - if: env.WEBHOOK != ''
-        run: curl -fsS --retry 3 -H "Content-Type: application/json" -H "X-GitHub-Event: push" -d "@$GITHUB_EVENT_PATH" "$WEBHOOK"
+        run: |
+          curl -fsS --retry 3 -H "Content-Type: application/json" -H "X-GitHub-Event: push" -d "@$GITHUB_EVENT_PATH" "$WEBHOOK"
