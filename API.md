@@ -1,6 +1,6 @@
 # The request API
 
-How other apps ask Fablarr for books. Fablarr serves it; Fablarr for Silo is the first app to use it, and the Discord bot can use it later. Version 1.
+How other apps ask Fablarr for books. Version 1.
 
 ## Rules
 
@@ -15,7 +15,7 @@ Every call except `check` carries these headers. The app must get them from its 
 
 | Header | Example | Meaning |
 |---|---|---|
-| `X-Person-Id` | `silo:12:9f3a` | App, account and profile. Fablarr treats it as one opaque name |
+| `X-Person-Id` | `silo:12:9f3a` | The app, account and profile, always the same for one person. 1 to 200 letters, digits, `_`, `:`, `.` or `-` |
 | `X-Person-Name` | `Zo%C3%AB%20%28sam%29` | Name to show, percent-encoded. The plugin adds the Silo username to the profile name |
 | `X-Person-Admin` | `true` | Admins have no limit and don't need approval. Anything else means no |
 
@@ -29,9 +29,9 @@ For the connection test. Answers `{"app": "Fablarr", "version": 1}`.
 
 ### `GET /find?q=the+lantern+office`
 
-`q` is 1 to 200 characters. Answers `{"books": [Book]}`, best match first.
+`q` is 1 to 200 characters. Answers `{"books": [Book]}`, from several catalogues with duplicates removed.
 
-Answer within 7 seconds, with whatever has been found by then. Silo gives up after 10, and the plugin after 8.
+Fablarr answers within about 7 seconds, with whatever it has found by then. The plugin gives up after 8, and Silo after 10.
 
 ### `GET /requests`
 
@@ -42,7 +42,7 @@ Answers `{"me": Me, "requests": [Request]}`, newest first.
 Send `{"bookId": "...", "kind": "audiobook"}`. Kind is `audiobook` or `ebook`. Answers `{"request": Request, "me": Me}`.
 
 - Asking again for the same book and kind changes nothing and answers with the request that's already there, even a declined one. If a declined book is on the list after all, asking joins it.
-- A book that's already in the library or on its way is joined: the person follows it, and it doesn't count toward their limit.
+- A book that's already wanted, on its way or in the library is joined: the person follows it, and it doesn't count toward their limit.
 - Otherwise it's approved at once, or waits if Fablarr is set to ask the admin first.
 
 ### `DELETE /requests/{id}`
@@ -107,7 +107,8 @@ Withdraws the person's own request, while `canWithdraw` is true. That frees its 
 |---|---|
 | 400 | Something is missing or wrong in the call |
 | 401 | The key is wrong or missing |
-| 403 | This person may not ask |
+| 403 | This person may not ask, or Fablarr doesn't know the address it was called by |
 | 404 | No such request of theirs, or the search result has expired |
 | 409 | They've reached their limit, or it's too late to withdraw |
+| 429 | Too many wrong keys at once. Try again in a moment |
 | 502 | The book lookups can't be reached |
