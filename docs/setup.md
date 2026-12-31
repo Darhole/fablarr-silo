@@ -4,7 +4,7 @@ You need admin access to Silo and Fablarr, a Silo running its Linux arm64 contai
 
 ## 1. Get Fablarr ready
 
-Follow [Let people ask for books in Silo](https://github.com/Darhole/fablarr/blob/requests/docs/setup.md#let-people-ask-for-books-in-silo) in Fablarr's setup guide. It makes the request key and puts Fablarr on a network Silo can reach.
+Follow [Let people ask for books in Silo](https://github.com/Darhole/fablarr/blob/main/docs/setup.md#let-people-ask-for-books-in-silo) in Fablarr's setup guide. It makes the request key and puts Fablarr on a network Silo can reach.
 
 ## 2. Decide who may ask
 

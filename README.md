@@ -11,7 +11,7 @@ A Silo plugin that lets people ask for audiobooks and ebooks. It adds a page cal
 ## Before you install it
 
 - The page works in Silo's web app, including on a phone's browser. Silo's own phone and TV apps don't show plugin pages.
-- It needs a Fablarr with the request API. Until that's merged, it's on Fablarr's `requests` branch.
+- It needs an up-to-date Fablarr with a request key.
 - It was tested with Silo 0.24.0, and is built for Silo's Linux arm64 container.
 
 ## Safety
