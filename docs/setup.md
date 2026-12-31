@@ -26,7 +26,7 @@ Tell readers if Fablarr [posts requests to Discord](https://github.com/Darhole/f
 ## 3. Install it in Silo
 
 1. In Silo, open **Admin > Integrations > Plugins**, choose the **Catalog** tab and find **Repositories**. Press **Add repository**.
-2. Choose **Catalog index (JSON)** as the source type, give it a name such as `Fablarr`, and enter this address:
+2. Give it a name such as `Fablarr`, and enter the address below. If it asks for a source type, choose **Catalog index (JSON)**.
 
    ```
    https://github.com/Darhole/fablarr-silo/releases/latest/download/catalog.json
@@ -41,6 +41,8 @@ Library Card then appears in the sidebar under Apps. Open it in a browser with a
 ### Or upload a file
 
 Download the file for your Silo server's processor from the [releases page](https://github.com/Darhole/fablarr-silo/releases): `fablarr-for-silo-amd64` for Intel and AMD, or `fablarr-for-silo-arm64` for ARM. On the same **Catalog** tab, choose it under **Install from a file** and press **Upload**, then carry on from step 4. Silo marks an uploaded plugin as unverified and can't look for updates to it.
+
+To switch from an uploaded file to the repository later, add the repository, uninstall the plugin and install it from the catalog. Then enter the address and request key again, as Silo forgets them. Requests aren't lost, because Fablarr keeps them.
 
 You can also [build the file yourself](../CONTRIBUTING.md#build-and-test).
 
