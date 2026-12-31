@@ -11,4 +11,15 @@ jobs:
     steps:
       - if: env.WEBHOOK != ''
         run: |
-          curl -fsS --retry 3 -H "Content-Type: application/json" -H "X-GitHub-Event: push" -d "@$GITHUB_EVENT_PATH" "$WEBHOOK"
+          jq '(.commits | length) as $n | {
+            allowed_mentions: { parse: [] },
+            content: ([
+              "**\(.repository.full_name)**",
+              "\($n) commit\(if $n == 1 then "" else "s" end) pushed to `main` by **\(.pusher.name)**",
+              "",
+              (.commits[:10][] | "- `\(.id[:7])` \(.message | split("\n")[0][:120]) - **\(.author.name)**"),
+              (if $n > 10 then "...and \($n - 10) more" else empty end),
+              "",
+              "<\(.compare)>"
+            ] | join("\n"))
+          }' "$GITHUB_EVENT_PATH" | curl -fsS --retry 3 -H "Content-Type: application/json" -d @- "$WEBHOOK"
