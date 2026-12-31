@@ -132,6 +132,10 @@ func (p *plugin) api(ctx context.Context, req *pluginv1.HandleHTTPRequest, viewe
 	case req.GetMethod() == "GET" && req.GetPath() == "/api/requests":
 		return p.fablarr.Requests(ctx, person)
 	case req.GetMethod() == "POST" && req.GetPath() == "/api/requests":
+		// Another website can't send JSON here without the browser asking Silo first.
+		if !strings.HasPrefix(req.GetHeaders()["Content-Type"], "application/json") {
+			return nil, &fablarr.Refusal{Status: 415, Message: "Expected JSON."}
+		}
 		var ask struct{ BookID, Kind string }
 		if json.Unmarshal(req.GetBody(), &ask) != nil {
 			return nil, &fablarr.Refusal{Status: 400, Message: "That request couldn't be read."}

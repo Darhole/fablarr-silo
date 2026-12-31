@@ -48,7 +48,7 @@ func settings(url, key string) []*pluginv1.ConfigEntry {
 
 // zoe is what Silo says about a signed-in person.
 func zoe() map[string]string {
-	return map[string]string{"X-Silo-User-Id": "7", "X-Silo-Profile-Id": "p1", "X-Silo-User-Role": "user", "X-Silo-Profile-Name": "Zoë", "X-Silo-User-Name": "sam"}
+	return map[string]string{"X-Silo-User-Id": "7", "X-Silo-Profile-Id": "p1", "X-Silo-User-Role": "user", "X-Silo-Profile-Name": "Zoë", "X-Silo-User-Name": "sam", "Content-Type": "application/json"}
 }
 
 // send calls the plugin as Zoë's page does.
@@ -88,7 +88,8 @@ func TestCallsReachFablarr(t *testing.T) {
 
 func TestCallsThatStopHere(t *testing.T) {
 	p, f := start(t, 200, `{}`)
-	noProfile, sam := zoe(), zoe()
+	noProfile, sam, plain := zoe(), zoe(), zoe()
+	plain["Content-Type"] = "text/plain"
 	delete(noProfile, "X-Silo-Profile-Id")
 	sam["X-Silo-User-Id"] = "8" // has signed in since Zoë opened the page
 	for _, c := range []struct {
@@ -101,6 +102,7 @@ func TestCallsThatStopHere(t *testing.T) {
 		{"no profile", noProfile, "GET", "/api/requests", 403},
 		{"someone else", sam, "POST", "/api/requests", 409},
 		{"unreadable", zoe(), "POST", "/api/requests", 400},
+		{"not sent as JSON", plain, "POST", "/api/requests", 415},
 		{"wrong method", zoe(), "POST", "/api/find", 404},
 		{"not a page file", zoe(), "GET", "/page/index.html", 404},
 		{"not a number", zoe(), "DELETE", "/api/requests/../check", 404},
