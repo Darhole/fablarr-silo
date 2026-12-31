@@ -7,6 +7,9 @@ A Silo plugin that lets people ask for audiobooks and ebooks. It adds a page cal
 - [Set it up](docs/setup.md)
 - [Use Library Card](docs/using.md), a page to share with the people who'll use it
 - [The request API](API.md), for connecting other apps to Fablarr
+- [Frequently asked questions](FAQ.md)
+- [Changes and upgrade notes](CHANGELOG.md)
+- [Contributing](CONTRIBUTING.md)
 
 ## Before you install it
 

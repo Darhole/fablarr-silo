@@ -39,7 +39,13 @@ Library Card then appears in the sidebar under Apps. Silo doesn't need a restart
 
 ## Update it
 
-Raise `version` in `manifest.json`, build it and upload it again. Plugins you upload yourself don't update on their own.
+Uploaded plugins need a manual update. A newer release already has its version set. Leave `manifest.json` unchanged.
+
+1. Get the newer source and [build it](#3-build-the-plugin). If you already have the new build for your server, skip this step.
+2. Open **Admin > Plugins > Catalog** and upload the file for your server’s processor.
+3. Check the saved address and run **Check connection**. Open Library Card to confirm your requests appear.
+
+If you maintain a modified build, see [Preparing a plugin update](../CONTRIBUTING.md#preparing-a-plugin-update).
 
 ## Change the key
 
