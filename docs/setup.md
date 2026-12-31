@@ -1,6 +1,6 @@
 # Set it up
 
-You need admin access to Silo and Fablarr, and either a trusted build for your server or Docker to build one.
+You need to be an admin in Silo, and to have Fablarr running.
 
 ## 1. Get Fablarr ready
 
@@ -21,33 +21,32 @@ If Fablarr's automatic search is on, an accepted request can be found and downlo
 
 Tell readers if Fablarr [posts requests to Discord](https://github.com/Darhole/fablarr/blob/main/docs/setup.md#post-requests-to-discord). Channel members can see names and book choices.
 
-## 3. Build the plugin
+## 3. Install it in Silo
 
-Skip this step if you have the binary. Otherwise run this from the plugin folder with Docker running.
+1. In Silo, open **Admin > Plugins** and find **Repositories**. Press **Add repository**.
+2. Choose **Catalog index (JSON)** as the source type, give it a name such as `Fablarr`, and enter this address:
 
-```sh
-./build.sh
-```
+   ```
+   https://github.com/Darhole/fablarr-silo/releases/latest/download/catalog.json
+   ```
 
-This leaves two files in `dist`. Use `fablarr-for-silo-amd64` for 64-bit Intel or AMD Linux and `fablarr-for-silo-arm64` for 64-bit ARM Linux. Match the Silo server or container.
+3. Find **Fablarr for Silo** in the catalog and install it. Silo picks the build for your server's processor. It says the plugin is from an external source, because Silo's own team hasn't reviewed it.
+4. Enter Fablarr's address as Silo reaches it, usually `http://fablarr:8787`, and the request key. That isn't Fablarr's password.
+5. Press **Check Connection**, then save.
 
-## 4. Install it in Silo
+Library Card then appears in the sidebar under Apps. Open it in a browser with a profile selected. **My requests** should load.
 
-1. In Silo, open Admin > Plugins > Catalog. At the bottom, choose the file for your server and press **Upload**. Silo marks it as unverified, because it isn't from Silo's own catalog.
-2. Enter Fablarr's address as Silo reaches it, usually `http://fablarr:8787`, and the request key. That isn't Fablarr's password.
-3. Press **Check Connection**, then save.
+### Or upload a file
 
-Library Card then appears in the sidebar under Apps. Open it in a browser with a profile selected. **My requests** should load. The connection check verifies the key and API version only.
+Download the file for your Silo server's processor from the [releases page](https://github.com/Darhole/fablarr-silo/releases): `fablarr-for-silo-amd64` for Intel and AMD, or `fablarr-for-silo-arm64` for ARM. In **Admin > Plugins > Catalog**, choose it under **Install from a file** and press **Upload**, then carry on from step 4. Silo marks an uploaded plugin as unverified and can't look for updates to it.
+
+You can also [build the file yourself](../CONTRIBUTING.md#build-and-test).
 
 ## Update it
 
-Uploaded plugins need a manual update. A newer release already has its version set. Leave `manifest.json` unchanged.
+If you added the repository, Silo looks for new versions itself. **Check for updates** in **Admin > Plugins** looks right away. If you uploaded a file, upload the newer one the same way. Your address and key stay.
 
-1. Get the newer source and [build it](#3-build-the-plugin). If you already have the new build for your server, skip this step.
-2. Open **Admin > Plugins > Catalog** and upload the file for your server’s processor.
-3. Check the saved address and run **Check Connection**. Open Library Card to confirm your requests appear.
-
-If you maintain a modified build, see [Preparing a plugin update](../CONTRIBUTING.md#preparing-a-plugin-update).
+The [changes](../CHANGELOG.md) say what's new, and whether you need a newer Fablarr. Afterwards, open Library Card and check that your requests appear.
 
 ## Change the key
 

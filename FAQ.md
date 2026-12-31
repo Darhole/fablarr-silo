@@ -6,7 +6,7 @@ Open Silo in a web browser on your phone or computer and look under **Apps** in 
 
 ## Do I need Fablarr’s password?
 
-Sign in to Silo and choose your own profile. Only the server admin needs to configure the plugin. The plugin uses a private request key. Never share the key with people using Library Card.
+No. Sign in to Silo and choose your own profile. Only the server's admin sets up the plugin, with a private request key that nobody else needs.
 
 ## Why does my request say “Looking for it”?
 
@@ -26,8 +26,8 @@ The server owner sees your name and book choices. If the owner enables Discord p
 
 ## Which build should I upload?
 
-[Match the Linux build to the Silo server](docs/setup.md#3-build-the-plugin), even if you open Library Card on another device.
+The one for your Silo server's processor, whatever device you open Library Card on. [Adding the repository](docs/setup.md#3-install-it-in-silo) picks it for you.
 
-## Do I edit the version when upgrading?
+## Do I lose requests when I update or remove the plugin?
 
-No. Follow [Update it](docs/setup.md#update-it) with the newer build. Requests stay in Fablarr, even if the plugin is removed.
+No. Requests stay in Fablarr. See [Update it](docs/setup.md#update-it).

@@ -1,13 +1,9 @@
 # Fablarr for Silo changes
 
-## Unreleased
+## 1.0.0
 
-### Library Card
+The first release. It needs Fablarr 1.0.0 or newer.
 
-- Search results show a book’s position in its series when known.
-- Connection checks and Library Card reject replies that repeat the request key. Server failures show a generic message to readers.
-
-### Installation and maintenance
-
-- [Choose a Linux build](docs/setup.md#3-build-the-plugin) for 64-bit Intel, AMD or ARM. [Upload updates manually](docs/setup.md#update-it).
-- GitHub runs tests, looks for leaked secrets and checks for known Go vulnerabilities. Dependabot checks for dependency updates.
+- Adds Library Card to Silo, where people search for audiobooks and ebooks, ask for them and see how far they've come.
+- Fablarr decides who may ask, how many books each profile gets and whether requests wait for a yes.
+- Works in Silo's web app, on computers and phones. Builds for Intel, AMD and ARM servers.

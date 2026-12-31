@@ -15,6 +15,10 @@ With Docker running, run `./build.sh` from the project root. The build runs Go v
 
 On pull requests and pushes to `main`, GitHub runs [the build and tests](.github/workflows/test.yml) and [security checks](.github/workflows/security.yml). Gitleaks scans Git history for secrets. Govulncheck checks Go code and dependencies for known vulnerabilities. Both scans also run weekly. [Dependabot](.github/dependabot.yml) checks GitHub Actions, Docker and Go modules monthly.
 
-## Preparing a plugin update
+## Making a release
 
-When preparing a new build for distribution or a modified build for upload, choose a higher version in `manifest.json`, record the changes in [the changelog](CHANGELOG.md), then run `./build.sh`. Keep generated binaries out of source control. People installing an existing release can [upload it unchanged](docs/setup.md#update-it).
+1. Put the new version in `manifest.json`, and its changes in [CHANGELOG.md](CHANGELOG.md) under a heading such as `## 1.2.3`. Say first if it needs a newer Fablarr.
+2. To practise, run the [release workflow](.github/workflows/release.yml) by hand on GitHub. It does everything except publish.
+3. Once that's on `main` and passes, push the tag `v1.2.3`. GitHub checks and builds it, then makes the release page with both files and `catalog.json`, which Silo servers read.
+
+If you upload your own changed build to Silo, give it a higher version in `manifest.json` too. Keep the built files out of the repository.

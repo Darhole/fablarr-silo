@@ -15,7 +15,7 @@ A Silo plugin that lets people ask for audiobooks and ebooks. It adds a page cal
 
 - The page works in Silo's web app, including on a phone's browser. Silo's own phone and TV apps don't show plugin pages.
 - Finish Fablarr’s first sign-in and make a request key under **Settings > Requests**. You can take requests while downloads are locked.
-- It was tested with Silo 0.24.0, and is built for Silo on Linux, on Intel, AMD and ARM processors. Only ARM has been tried on a real server.
+- It needs Silo on Linux, on an Intel, AMD or ARM processor. It's been used on a real server with Silo 0.24 on ARM. The Intel and AMD build has only been built and checked automatically.
 
 ## Safety
 
@@ -28,7 +28,7 @@ Silo runs plugins with its own access, as it does every plugin, so only install 
 
 ## The code
 
-`./build.sh` runs the tests in Docker and saves the plugin in `dist`: `fablarr-for-silo-amd64` for Intel and AMD, and `fablarr-for-silo-arm64` for ARM.
+`./build.sh` runs the tests in Docker and saves the plugin in `dist`, for each kind of processor.
 
 | File | What it does |
 |---|---|
@@ -37,6 +37,7 @@ Silo runs plugins with its own access, as it does every plugin, so only install 
 | `page/` | Library Card itself |
 | `manifest.json` | The plugin's name, page addresses and settings |
 | `main_test.go` | The tests, against a pretend Fablarr |
+| `catalog.sh` | Makes the list Silo reads to install and update the plugin |
 
 ## What to expect
 
