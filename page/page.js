@@ -13,7 +13,8 @@ let books = [];
 
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
-  node.append(...children.filter(Boolean));
+  // Some ad blockers break if they see plain text being added, so it goes in as text nodes.
+  node.append(...children.filter(Boolean).map((c) => (c instanceof Node ? c : document.createTextNode(c))));
   return node;
 }
 
@@ -38,13 +39,16 @@ async function call(path, options, query = {}) {
   return answer;
 }
 
+/** Errors made in this file are written for people. The browser's own aren't. */
+const reason = (e) => (e.constructor === Error ? e.message : "This page ran into a problem. Reload it and try again.");
+
 /** Runs what a button does, and keeps it from being pressed twice. */
 async function press(button, action) {
   button.disabled = true;
   try {
     await action();
   } catch (e) {
-    say(e.message, true);
+    say(reason(e), true);
   }
   button.disabled = false;
 }
@@ -189,7 +193,7 @@ async function refresh() {
     lost = false;
   } catch (e) {
     lost = true;
-    say(e.message, true);
+    say(reason(e), true);
   }
 }
 refresh();
