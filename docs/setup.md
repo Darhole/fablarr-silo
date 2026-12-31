@@ -31,9 +31,9 @@ This leaves the plugin at `dist/fablarr-for-silo`.
 
 ## 4. Install it in Silo
 
-1. In Silo, open Admin > Plugins and upload `dist/fablarr-for-silo`.
+1. In Silo, open Admin > Plugins > Catalog. At the bottom, choose `dist/fablarr-for-silo` and press **Upload**. Silo marks it as unverified, because it isn't from Silo's own catalog.
 2. Enter Fablarr's address as Silo reaches it, usually `http://fablarr:8787`, and the request key. That isn't Fablarr's password.
-3. Press **Check Connection**, then save.
+3. Press **Check connection**, then save.
 
 Library Card then appears in the sidebar under Apps. Silo doesn't need a restart.
 
