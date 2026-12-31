@@ -113,5 +113,5 @@ Withdraws the person's own request, while `canWithdraw` is true. That frees its 
 | 403 | This person may not ask, or Fablarr doesn't know the address it was called by |
 | 404 | No such request of theirs, or the search result has expired |
 | 409 | They've reached their limit, or it's too late to withdraw |
-| 429 | Too many wrong keys at once. Try again in a moment |
+| 429 | Too many wrong keys or book lookups. Try again in a minute |
 | 502 | The book lookups can't be reached |
