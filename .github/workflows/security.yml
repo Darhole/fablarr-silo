@@ -4,6 +4,7 @@ name: Security
 on:
   push: { branches: [main] }
   pull_request:
+  workflow_call: # by release.yml
   schedule: [{ cron: "17 9 * * 1" }]
 permissions: { contents: read }
 jobs:
