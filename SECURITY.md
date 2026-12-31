@@ -12,3 +12,4 @@ If the problem is in Silo itself, report it to [Silo](https://github.com/Silo-Se
 - **Keep Fablarr off the internet.** Only the Silo server has to reach it. Put both on the same Docker network, or on your home network.
 - **Treat the request key like a password.** Anyone with it who can reach Fablarr can ask for books as an admin, and see or withdraw anyone's requests. If it gets out, make a new one in Fablarr's Settings.
 - **Decide who may ask.** At first, everyone with a Silo account may. If Fablarr's automatic search is on, a request can lead to a download without you seeing it first. Turn on **Ask me before adding a book** in Fablarr to approve each one.
+- **Check the address before testing or saving.** The plugin sends the request key to that address. Use a private Docker network or HTTPS and keep Silo settings and backups private.

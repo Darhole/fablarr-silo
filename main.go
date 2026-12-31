@@ -101,7 +101,7 @@ func (p *plugin) Handle(ctx context.Context, req *pluginv1.HandleHTTPRequest) (*
 	}
 	no, ok := errors.AsType[*fablarr.Refusal](err)
 	if !ok || no.Message == "" || no.Status == 401 {
-		log.Printf("%s %s failed: %v", req.GetMethod(), req.GetPath(), err)
+		log.Print("Library Card could not get a usable answer from Fablarr")
 		no = &fablarr.Refusal{Status: 502, Message: "Fablarr isn't answering right now. Try again in a moment."}
 	}
 	text, err := json.Marshal(map[string]string{"error": no.Message})

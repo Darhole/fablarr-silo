@@ -113,25 +113,27 @@ func (c *Client) call(ctx context.Context, p *Person, method, path string, body 
 
 	res, err := c.http.Do(req)
 	if err != nil {
-		// The full error repeats the address, and with it what the person searched for.
-		if u, ok := errors.AsType[*url.Error](err); ok {
-			err = u.Err
-		}
-		return nil, fmt.Errorf("couldn't reach Fablarr: %w", err)
+		return nil, errors.New("couldn't reach Fablarr")
 	}
 	defer res.Body.Close()
 	answer, err := io.ReadAll(io.LimitReader(res.Body, maxAnswer+1))
 	if err != nil {
-		return nil, fmt.Errorf("couldn't read Fablarr's answer: %w", err)
+		return nil, errors.New("couldn't read Fablarr's answer")
+	}
+	if len(answer) > maxAnswer || bytes.Contains(answer, []byte(c.key)) {
+		return nil, errors.New("Fablarr's answer wasn't usable")
 	}
 	if res.StatusCode != http.StatusOK {
 		var no struct {
 			Error string `json:"error"`
 		}
 		_ = json.Unmarshal(answer, &no) // Without a sentence, the status has to do.
+		if strings.Contains(no.Error, c.key) {
+			no.Error = ""
+		}
 		return nil, &Refusal{Status: res.StatusCode, Message: no.Error}
 	}
-	if len(answer) > maxAnswer || !json.Valid(answer) {
+	if !json.Valid(answer) {
 		return nil, errors.New("Fablarr's answer wasn't usable")
 	}
 	return answer, nil

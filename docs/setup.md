@@ -4,7 +4,7 @@ You need admin access to Silo and Fablarr, and Docker to build the plugin with.
 
 ## 1. Get Fablarr ready
 
-Follow [Let people ask for books in Silo](https://github.com/Darhole/fablarr/blob/main/docs/setup.md#let-people-ask-for-books-in-silo) in Fablarr's setup guide. It puts Fablarr on a network Silo can reach and shows where to make the request key.
+Finish Fablarr’s first sign-in with the setup code in its container log if needed. Follow [Let people ask for books in Silo](https://github.com/Darhole/fablarr/blob/main/docs/setup.md#let-people-ask-for-books-in-silo) in Fablarr's setup guide. It puts Fablarr on a network Silo can reach and shows where to make the request key.
 
 ## 2. Decide who may ask
 

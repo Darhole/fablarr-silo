@@ -2,6 +2,7 @@ package main
 
 import (
 	"io"
+	"log"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -180,5 +181,23 @@ func TestManifestAndPage(t *testing.T) {
 	}
 	if _, body := send(t, &plugin{}, zoe(), "GET", "/", ""); !strings.Contains(body, `data-person="silo:7:p1"`) {
 		t.Error("the page doesn't say whose it is")
+	}
+}
+
+func TestKeyNeverEchoed(t *testing.T) {
+	var logs strings.Builder
+	before := log.Writer()
+	log.SetOutput(&logs)
+	defer log.SetOutput(before)
+	for _, status := range []int{200, 401, 500} {
+		answer := `{"error":"` + key + `"}`
+		p, f := start(t, status, answer)
+		code, body := send(t, p, zoe(), "GET", "/api/requests", "")
+		if code != 502 || strings.Contains(body+logs.String(), key) {
+			t.Fatal("an echoed key reached the page or log")
+		}
+		server := httptest.NewServer(f)
+		check(t, "echoed key", server.URL, key, "wasn't usable")
+		server.Close()
 	}
 }
