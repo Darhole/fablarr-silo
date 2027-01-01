@@ -1,6 +1,8 @@
 # How CodeRabbit reviews pull requests: https://docs.coderabbit.ai/reference/configuration
 tone_instructions: "Use plain, short sentences. The owner isn't a developer. Say what goes wrong for a person using it, then the smallest fix."
 reviews:
+  auto_review:
+    enabled: false
   profile: chill
   sequence_diagrams: false
   in_progress_fortune: false

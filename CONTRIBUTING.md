@@ -15,6 +15,10 @@ With Docker running, run `./build.sh` from the project root. The build runs Go v
 
 On pull requests and pushes to `main`, GitHub runs [the build and tests](.github/workflows/test.yml) and [security checks](.github/workflows/security.yml). Gitleaks scans Git history for secrets. Govulncheck checks Go code and dependencies for known vulnerabilities. Both scans also run weekly. [Dependabot](.github/dependabot.yml) checks GitHub Actions, Docker and Go modules monthly.
 
+## CodeRabbit reviews
+
+Automatic CodeRabbit reviews are paused on this repository until it reaches 10 stars. The maintainer plans to re-enable them through a pull request. You can still request a manual review by commenting `@coderabbitai review` on your pull request.
+
 ## Making a release
 
 1. Put the new version in `manifest.json`, and its changes in [CHANGELOG.md](CHANGELOG.md) under a heading such as `## 1.2.3`. Say first if it needs a newer Fablarr.
